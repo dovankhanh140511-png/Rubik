@@ -1,11 +1,24 @@
-<div align="center">
+# Rubik Solver Pro — Android APK (Capacitor + GitHub Actions)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Ứng dụng giải **Rubik 3×3×3** và **Pyraminx** chạy hoàn toàn ngoại tuyến (`www/index.html`) kèm cấu hình **Capacitor** và workflow **GitHub Actions** để tự động build file `.apk`.
 
-  <h1>Built with AI Studio</h2>
+## Cấu trúc thư mục cần đưa lên GitHub
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```text
+your-repo/
+├── www/
+│   └── index.html                  # Ứng dụng Rubik 3x3 & Pyraminx ngoại tuyến
+├── capacitor.config.json           # Cấu hình Capacitor (com.khanhhung.rubiksolver)
+├── package.json                    # Dependencies @capacitor/core, cli, android
+└── .github/
+    └── workflows/
+        └── build-apk.yml           # Workflow tự động build app-debug.apk
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Cách lấy file `.apk` sau khi push lên GitHub
 
-</div>
+1. Push code lên nhánh `main` (hoặc `master`).
+2. Vào tab **Actions** trên repository GitHub.
+3. Chọn workflow **Build Rubik Solver Pro APK** (hoặc bấm **Run workflow** để chạy thủ công).
+4. Đợi build hoàn tất (~2–4 phút), kéo xuống mục **Artifacts**.
+5. Tải về **`RubikSolverPro-debug-apk`**, giải nén lấy file `app-debug.apk` và cài trực tiếp lên điện thoại Android.

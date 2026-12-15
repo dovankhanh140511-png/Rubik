@@ -1,0 +1,6 @@
+{
+  "name": "Rubik Solver Pro",
+  "description": "Ứng dụng giải Rubik 3x3 và Pyraminx ngoại tuyến với mô hình 3D tương tác, cọ vẽ sửa màu hai chiều và quét camera HSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

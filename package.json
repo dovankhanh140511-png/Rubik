@@ -1,0 +1,19 @@
+{
+  "name": "rubik-solver-pro",
+  "version": "1.0.0",
+  "description": "Offline 3x3 and Pyraminx Rubik Solver packaged with Capacitor for Android APK",
+  "private": true,
+  "scripts": {
+    "cap:init": "cap init \"Rubik Solver Pro\" com.khanhhung.rubiksolver --web-dir www",
+    "cap:add:android": "cap add android",
+    "cap:copy": "cap copy android",
+    "cap:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
