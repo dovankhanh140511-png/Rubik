@@ -4,7 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -13,6 +15,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -35,17 +38,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ui.theme.MyApplicationTheme
 import java.io.ByteArrayInputStream
 
 private const val LOCAL_APP_HOST = "appassets.androidplatform.net"
 private const val LOCAL_APP_URL = "https://$LOCAL_APP_HOST/www/index.html"
 private val AppBgColor = Color(0xFF0B1120)
+private const val APP_BG_HEX = 0xFF0B1120.toInt()
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.dark(APP_BG_HEX),
+      navigationBarStyle = SystemBarStyle.dark(APP_BG_HEX),
+    )
     setContent {
       MyApplicationTheme(darkTheme = true, dynamicColor = false) {
         Scaffold(
@@ -70,6 +80,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun RubikWebViewScreen() {
   val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
   var pendingPermissionRequest by remember { mutableStateOf<PermissionRequest?>(null) }
   var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -91,8 +102,23 @@ fun RubikWebViewScreen() {
     webViewRef?.goBack()
   }
 
-  DisposableEffect(Unit) {
+  DisposableEffect(lifecycleOwner) {
+    val observer = LifecycleEventObserver { _, event ->
+      when (event) {
+        Lifecycle.Event.ON_RESUME -> {
+          webViewRef?.onResume()
+          webViewRef?.resumeTimers()
+        }
+        Lifecycle.Event.ON_PAUSE -> {
+          webViewRef?.pauseTimers()
+          webViewRef?.onPause()
+        }
+        else -> Unit
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
     onDispose {
+      lifecycleOwner.lifecycle.removeObserver(observer)
       webViewRef?.destroy()
       webViewRef = null
     }
@@ -108,7 +134,11 @@ fun RubikWebViewScreen() {
           ViewGroup.LayoutParams.MATCH_PARENT,
           ViewGroup.LayoutParams.MATCH_PARENT,
         )
-        setBackgroundColor(android.graphics.Color.parseColor("#0B1120"))
+        setBackgroundColor(APP_BG_HEX)
+        setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        overScrollMode = View.OVER_SCROLL_NEVER
+        isVerticalScrollBarEnabled = false
+        isHorizontalScrollBarEnabled = false
 
         settings.apply {
           javaScriptEnabled = true
@@ -117,6 +147,7 @@ fun RubikWebViewScreen() {
           allowFileAccess = false
           allowContentAccess = false
           cacheMode = WebSettings.LOAD_DEFAULT
+          textZoom = 100
         }
 
         webViewClient = object : WebViewClient() {

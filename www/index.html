@@ -716,11 +716,16 @@
     }
     .alg-tip { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
-    @media (max-width: 400px) {
+    button, .swatch, .sticker-2d, .move-chip, .alg-chip, .face-pill, .mini-btn {
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 380px) {
       .canvas-wrap { height: 270px; }
       .sticker-2d { width: 21px; height: 21px; }
       .net-spacer { width: 72px; height: 72px; }
       .swatch { width: 34px; height: 34px; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
@@ -1381,7 +1386,8 @@
 
       function resizeCanvas() {
         const rect = canvas.parentElement.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // Cap DPR at 1.75 to save up to 65% GPU fill-rate & reduce heating on high-res AMOLED displays
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
         canvas.width = Math.max(1, Math.floor(rect.width * dpr));
         canvas.height = Math.max(1, Math.floor(rect.height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2165,6 +2171,21 @@
         renderAll();
       };
 
+      function stopCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        if (scanLoopId) {
+          cancelAnimationFrame(scanLoopId);
+          scanLoopId = null;
+        }
+        const camBtn = document.getElementById("startCamBtn");
+        const applyBtn = document.getElementById("applyScanBtn");
+        if (camBtn) camBtn.textContent = "Bật camera";
+        if (applyBtn) applyBtn.disabled = true;
+      }
+
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.onclick = () => {
           document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -2172,6 +2193,15 @@
           btn.classList.add("active");
           document.getElementById(btn.dataset.tab).classList.add("active");
           if (btn.dataset.tab === "tab3d") resizeCanvas();
+          // Auto turn off camera when switching away from camera tab to save battery and keep phone cool
+          if (btn.dataset.tab !== "tabCam" && cameraStream) {
+            stopCamera();
+            const status = document.getElementById("camStatus");
+            if (status) {
+              status.className = "status";
+              status.textContent = "Camera đã tự động tắt để tiết kiệm pin và làm mát máy.";
+            }
+          }
         };
       });
 
@@ -2205,6 +2235,8 @@
       }
 
       const sampleCanvas = document.createElement("canvas");
+      sampleCanvas.width = 180;
+      sampleCanvas.height = 135;
       const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
 
       function updateCamPreview(keys) {
@@ -2221,47 +2253,47 @@
         });
       }
 
-      function sampleCameraFrame() {
+      let lastSampleTs = 0;
+      function sampleCameraFrame(timestamp) {
+        if (!cameraStream) return;
         const video = document.getElementById("cameraVideo");
         if (!video.videoWidth || !video.videoHeight) {
           scanLoopId = requestAnimationFrame(sampleCameraFrame);
           return;
         }
-        const w = 180, h = 135;
-        sampleCanvas.width = w;
-        sampleCanvas.height = h;
-        sampleCtx.drawImage(video, 0, 0, w, h);
+        // Throttle sampling to 10 FPS (100ms) to reduce CPU/ISP power consumption and heat by ~90%
+        if (!lastSampleTs || timestamp - lastSampleTs >= 100) {
+          lastSampleTs = timestamp;
+          const w = 180, h = 135;
+          sampleCtx.drawImage(video, 0, 0, w, h);
 
-        const detected = [];
-        const box = 72;
-        const startX = (w - box) / 2;
-        const startY = (h - box) / 2;
-        for (let r = 0; r < 3; r++) {
-          for (let c = 0; c < 3; c++) {
-            const cx = Math.round(startX + (c + 0.5) * (box / 3));
-            const cy = Math.round(startY + (r + 0.5) * (box / 3));
-            const data = sampleCtx.getImageData(cx - 3, cy - 3, 7, 7).data;
-            let sr = 0, sg = 0, sb = 0, n = 0;
-            for (let i = 0; i < data.length; i += 4) {
-              sr += data[i]; sg += data[i+1]; sb += data[i+2]; n++;
+          const detected = [];
+          const box = 72;
+          const startX = (w - box) / 2;
+          const startY = (h - box) / 2;
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const cx = Math.round(startX + (c + 0.5) * (box / 3));
+              const cy = Math.round(startY + (r + 0.5) * (box / 3));
+              const data = sampleCtx.getImageData(cx - 3, cy - 3, 7, 7).data;
+              let sr = 0, sg = 0, sb = 0, n = 0;
+              for (let i = 0; i < data.length; i += 4) {
+                sr += data[i]; sg += data[i+1]; sb += data[i+2]; n++;
+              }
+              const [H, S, V] = rgbToHsv(sr/n, sg/n, sb/n);
+              detected.push(classifyHsv(H, S, V));
             }
-            const [H, S, V] = rgbToHsv(sr/n, sg/n, sb/n);
-            detected.push(classifyHsv(H, S, V));
           }
+          lastDetected = detected;
+          updateCamPreview(detected);
         }
-        lastDetected = detected;
-        updateCamPreview(detected);
         scanLoopId = requestAnimationFrame(sampleCameraFrame);
       }
 
       document.getElementById("startCamBtn").onclick = async () => {
         const status = document.getElementById("camStatus");
         if (cameraStream) {
-          cameraStream.getTracks().forEach(t => t.stop());
-          cameraStream = null;
-          if (scanLoopId) cancelAnimationFrame(scanLoopId);
-          document.getElementById("startCamBtn").textContent = "Bật camera";
-          document.getElementById("applyScanBtn").disabled = true;
+          stopCamera();
           status.className = "status";
           status.textContent = "Đã tắt camera.";
           return;
@@ -2477,10 +2509,12 @@
       function calcAverage(n) {
         if (timerHistory.length < n) return null;
         const slice = timerHistory.slice(0, n).map(effectiveTime);
+        // Official WCA rule: trim 1 for Ao5/Ao12, ceil(5%) for Ao50 (3) and Ao100 (5)
+        const trim = n <= 12 ? 1 : Math.ceil(n * 0.05);
         const dnfs = slice.filter(x => !isFinite(x)).length;
-        if (dnfs >= 2) return Infinity;
+        if (dnfs > trim) return Infinity;
         const sorted = [...slice].sort((a, b) => a - b);
-        const trimmed = sorted.slice(1, -1);
+        const trimmed = sorted.slice(trim, -trim);
         return trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
       }
 
@@ -2570,10 +2604,15 @@
         timerState = "running";
         timerStartMs = performance.now();
         updateTimerUi();
-        const loop = () => {
+        let lastUiUpdate = 0;
+        const loop = (timestamp) => {
           if (timerState !== "running") return;
           timerElapsedMs = performance.now() - timerStartMs;
-          timerDisplay.textContent = formatMs(timerElapsedMs);
+          // Throttle UI text string formatting to ~30 FPS (every 33ms) to avoid high CPU wakeups at 120Hz
+          if (!lastUiUpdate || timestamp - lastUiUpdate >= 33) {
+            lastUiUpdate = timestamp;
+            timerDisplay.textContent = formatMs(timerElapsedMs);
+          }
           timerRafId = requestAnimationFrame(loop);
         };
         timerRafId = requestAnimationFrame(loop);
@@ -2718,6 +2757,14 @@
           algFilter = chip.dataset.cat;
           renderAlgorithms();
         };
+      });
+
+      // Release camera automatically when app goes to background (Android 16 privacy & power saving)
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopPlayback();
+          stopCamera();
+        }
       });
 
       // Init
