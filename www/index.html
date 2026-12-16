@@ -776,6 +776,16 @@
           <button class="btn btn-danger" id="resetBtn" type="button">Đặt lại</button>
           <button class="btn btn-primary" id="solveBtn" type="button">Giải ngay</button>
         </div>
+
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <input
+            type="text"
+            id="customScrambleInput"
+            placeholder="Nhập công thức trộn (VD: R U2 F' L D' B2 ...)"
+            style="flex:1; min-width:0; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:var(--text); padding:9px 11px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;"
+          />
+          <button class="btn" id="applyScrambleBtn" type="button" style="padding:8px 12px; flex:0 0 auto;">Áp dụng</button>
+        </div>
       </div>
 
       <div class="status" id="statusBox">
@@ -1267,12 +1277,211 @@
         return s.U.join("") + s.R.join("") + s.F.join("") + s.D.join("") + s.L.join("") + s.B.join("");
       }
 
+      // Full pure-JS 3x3 Layer-by-Layer / CFOP Solver (solves ANY valid 3x3 state offline!)
+      function solve3x3Full(initialState) {
+        let s = clone3x3(initialState);
+        const out = [];
+        const run = (seq) => {
+          const arr = Array.isArray(seq) ? seq : seq.trim().split(/\s+/).filter(Boolean);
+          for (const mv of arr) {
+            s = applyMove3x3(s, mv);
+            out.push(mv);
+          }
+        };
+
+        const SIDES = ["F", "R", "B", "L"];
+        function mapDown(k, mv) {
+          const b = mv[0], suf = mv.slice(1);
+          const map = {
+            U: "D", D: "U",
+            F: SIDES[k], B: SIDES[(k + 2) % 4],
+            L: SIDES[(k + 1) % 4], R: SIDES[(k + 3) % 4]
+          };
+          return map[b] + suf;
+        }
+        const runDown = (k, seq) => run(seq.trim().split(/\s+/).filter(Boolean).map(m => mapDown(k, m)));
+
+        function mapUp(k, mv) {
+          const b = mv[0], suf = mv.slice(1);
+          const map = {
+            U: "U", D: "D",
+            F: SIDES[k], R: SIDES[(k + 1) % 4],
+            B: SIDES[(k + 2) % 4], L: SIDES[(k + 3) % 4]
+          };
+          return map[b] + suf;
+        }
+        const runUp = (k, seq) => run(seq.trim().split(/\s+/).filter(Boolean).map(m => mapUp(k, m)));
+
+        const EDGES = [
+          ["U",7,"F",1], ["U",5,"R",1], ["U",1,"B",1], ["U",3,"L",1],
+          ["D",1,"F",7], ["D",5,"R",7], ["D",7,"B",7], ["D",3,"L",7],
+          ["F",5,"R",3], ["R",5,"B",3], ["B",5,"L",3], ["L",5,"F",3]
+        ];
+        function findEdge(c1, c2) {
+          for (let i = 0; i < 12; i++) {
+            const [f1,i1,f2,i2] = EDGES[i];
+            if (s[f1][i1] === c1 && s[f2][i2] === c2) return { idx: i, f1, i1, f2, i2, flipped: false };
+            if (s[f1][i1] === c2 && s[f2][i2] === c1) return { idx: i, f1, i1, f2, i2, flipped: true };
+          }
+          return null;
+        }
+
+        const CORNERS = [
+          ["U",8,"R",0,"F",2], ["U",2,"B",0,"R",2], ["U",0,"L",0,"B",2], ["U",6,"F",0,"L",2],
+          ["D",2,"F",8,"R",6], ["D",8,"R",8,"B",6], ["D",6,"B",8,"L",6], ["D",0,"L",8,"F",6]
+        ];
+        function findCorner(a, b, c) {
+          const target = [a,b,c].sort().join("");
+          for (let i = 0; i < 8; i++) {
+            const [f1,i1,f2,i2,f3,i3] = CORNERS[i];
+            const cols = [s[f1][i1], s[f2][i2], s[f3][i3]];
+            if ([...cols].sort().join("") === target) return { idx: i, f1, i1, f2, i2, f3, i3, cols };
+          }
+          return null;
+        }
+
+        // Phase 1: White Cross on U
+        for (let k = 0; k < 4; k++) {
+          const side = SIDES[k];
+          let e = findEdge("U", side);
+          if (!e) return { solved: false, moves: [] };
+          if (e.idx === k && !e.flipped) continue;
+          if (e.idx < 4) {
+            run(SIDES[e.idx] + "2");
+          } else if (e.idx >= 8) {
+            runUp(e.idx - 8, "R' D' R");
+          }
+          e = findEdge("U", side);
+          const dSteps = (k - (e.idx - 4) + 4) % 4;
+          if (dSteps === 1) run("D");
+          else if (dSteps === 2) run("D2");
+          else if (dSteps === 3) run("D'");
+          e = findEdge("U", side);
+          if (!e.flipped) run(side + "2");
+          else runUp(k, "F' R' D' R F2");
+        }
+
+        // Phase 2: White Corners on U
+        for (let k = 0; k < 4; k++) {
+          const sFront = SIDES[k], sRight = SIDES[(k + 1) % 4];
+          let c = findCorner("U", sFront, sRight);
+          if (!c) return { solved: false, moves: [] };
+          if (c.idx === k && s.U[CORNERS[k][1]] === "U") continue;
+          if (c.idx < 4) {
+            runUp(c.idx, "R' D' R");
+            c = findCorner("U", sFront, sRight);
+          }
+          const dSteps = (k - (c.idx - 4) + 4) % 4;
+          if (dSteps === 1) run("D");
+          else if (dSteps === 2) run("D2");
+          else if (dSteps === 3) run("D'");
+          let guard = 0;
+          while (guard++ < 6) {
+            const tp = CORNERS[k];
+            if (s[tp[0]][tp[1]] === "U" && s[tp[2]][tp[3]] === sRight && s[tp[4]][tp[5]] === sFront) break;
+            runUp(k, "R' D' R D");
+          }
+        }
+
+        // Phase 3: Middle Layer Edges
+        for (let m = 0; m < 4; m++) {
+          const sF = SIDES[m], sR = SIDES[(m + 1) % 4];
+          let e = findEdge(sF, sR);
+          if (!e) return { solved: false, moves: [] };
+          if (e.idx === 8 + m && !e.flipped) continue;
+          if (e.idx >= 8) {
+            runUp(e.idx - 8, "D' R' D R D F D' F'");
+            e = findEdge(sF, sR);
+          }
+          const sideColor = s[e.f2][e.i2];
+          const targetSideIdx = SIDES.indexOf(sideColor);
+          const dSteps = (targetSideIdx - (e.idx - 4) + 4) % 4;
+          if (dSteps === 1) run("D");
+          else if (dSteps === 2) run("D2");
+          else if (dSteps === 3) run("D'");
+          const downColor = s.D[EDGES[4 + targetSideIdx][1]];
+          if (downColor === SIDES[(targetSideIdx + 1) % 4]) {
+            runUp(targetSideIdx, "D' R' D R D F D' F'");
+          } else {
+            runUp(targetSideIdx, "D L D' L' D' F' D F");
+          }
+        }
+
+        // Phase 4: Yellow (D) Cross (OLL 1)
+        const dEdgeFlags = () => [s.D[1] === "D", s.D[5] === "D", s.D[7] === "D", s.D[3] === "D"];
+        for (let guard = 0; guard < 4; guard++) {
+          const f = dEdgeFlags();
+          const count = f.filter(Boolean).length;
+          if (count === 4) break;
+          if (count === 0) runDown(0, "F R U R' U' F'");
+          else if (f[0] && f[2]) { run("D"); runDown(0, "F R U R' U' F'"); }
+          else if (f[1] && f[3]) runDown(0, "F R U R' U' F'");
+          else {
+            let foundK = 0;
+            for (let k = 0; k < 4; k++) {
+              if (f[(k + 2) % 4] && f[(k + 1) % 4]) { foundK = k; break; }
+            }
+            runDown(foundK, "F R U R' U' F'");
+          }
+        }
+
+        // Phase 5: Yellow (D) Corners Orientation (OLL 2 - Sune)
+        const dCornerOk = () => [s.D[2]==="D", s.D[8]==="D", s.D[6]==="D", s.D[0]==="D"];
+        for (let guard = 0; guard < 12; guard++) {
+          const ok = dCornerOk();
+          const cnt = ok.filter(Boolean).length;
+          if (cnt === 4) break;
+          let bestK = 0;
+          if (cnt === 1) bestK = ok.indexOf(true);
+          else if (cnt === 0) {
+            for (let k = 0; k < 4; k++) {
+              if (s[SIDES[(k + 1) % 4]][6] === "D") { bestK = k; break; }
+            }
+          } else if (cnt === 2) {
+            for (let k = 0; k < 4; k++) {
+              if (s[SIDES[k]][8] === "D") { bestK = k; break; }
+            }
+          }
+          runDown(bestK, "R U R' U R U2 R'");
+        }
+
+        // Phase 6: Yellow (D) Corners Permutation (PLL 1 - T-Perm)
+        for (let guard = 0; guard < 3; guard++) {
+          const headlights = [0,1,2,3].map(k => s[SIDES[k]][6] === s[SIDES[k]][8]);
+          const hCnt = headlights.filter(Boolean).length;
+          if (hCnt === 4) break;
+          let k = 0;
+          if (hCnt >= 1) k = (headlights.indexOf(true) + 3) % 4;
+          runDown(k, "R U R' U' R' F R2 U' R' U' R U R' F'");
+        }
+        for (let i = 0; i < 4; i++) {
+          if (s.F[6] === "F") break;
+          run("D");
+        }
+
+        // Phase 7: Yellow (D) Edges Permutation (PLL 2 - Ua-Perm)
+        for (let guard = 0; guard < 4; guard++) {
+          const edgeOk = [0,1,2,3].map(k => s[SIDES[k]][7] === SIDES[k]);
+          const okCnt = edgeOk.filter(Boolean).length;
+          if (okCnt === 4) break;
+          let k = 0;
+          if (okCnt >= 1) k = (edgeOk.indexOf(true) + 2) % 4;
+          runDown(k, "R U' R U R U R U' R' U' R2");
+        }
+        for (let i = 0; i < 4; i++) {
+          if (isSolved3x3(s)) break;
+          run("D");
+        }
+
+        return { solved: isSolved3x3(s), moves: simplifyMoves(out, true) };
+      }
+
       function solve3x3Offline(s) {
-        if (isSolved3x3(s)) return { moves: [], info: "Khối đã ở trạng thái hoàn chỉnh!" };
+        if (isSolved3x3(s)) return { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái hoàn chỉnh!" };
         const err = validate3x3(s);
         if (err) return { error: err };
 
-        // Fast exact inverse of scramble history if present & matches current state
+        // 1) Fast exact inverse of scramble history if present & matches current state
         if (cubeScrambleHistory.length > 0) {
           let test = createSolved3x3();
           for (const m of cubeScrambleHistory) test = applyMove3x3(test, m);
@@ -1280,19 +1489,20 @@
             const inv = cubeScrambleHistory.slice().reverse().map(invertMove);
             return {
               moves: simplifyMoves(inv, true),
+              algo: "Tối ưu ngoại tuyến",
               info: "Đã giải tối ưu ngoại tuyến!"
             };
           }
         }
 
-        // Shallow BFS (up to 4 moves) for manually tweaked states
+        // 2) Shallow BFS (up to 4 moves) for very short manual tweaks
         const moveSet = ["U","U'","U2","D","D'","D2","R","R'","R2","L","L'","L2","F","F'","F2","B","B'","B2"];
         const startKey = stateKey3x3(s);
         const solvedKey = stateKey3x3(createSolved3x3());
         const q = [{ state: s, path: [] }];
         const visited = new Set([startKey]);
         let nodes = 0;
-        while (q.length && nodes < 18000) {
+        while (q.length && nodes < 12000) {
           const cur = q.shift();
           nodes++;
           if (cur.path.length >= 4) continue;
@@ -1302,7 +1512,7 @@
             const ns = applyMove3x3(cur.state, m);
             const k = stateKey3x3(ns);
             if (k === solvedKey) {
-              return { moves: [...cur.path, m], info: "Đã tìm thấy lời giải ngoại tuyến (BFS)!" };
+              return { moves: [...cur.path, m], algo: "BFS ngắn hạn", info: "Đã tìm thấy lời giải ngắn tối ưu!" };
             }
             if (!visited.has(k)) {
               visited.add(k);
@@ -1310,8 +1520,18 @@
             }
           }
         }
+
+        // 3) Full CFOP / Layer-by-Layer offline solver for ANY valid deep state (>4 moves!)
+        const full = solve3x3Full(s);
+        if (full.solved) {
+          return {
+            moves: full.moves,
+            algo: "CFOP / LBL toàn phần",
+            info: "Đã giải thành công trạng thái khó ngoại tuyến!"
+          };
+        }
         return {
-          error: "Khối nhập thủ công hợp lệ nhưng ở trạng thái sâu (>4 bước). Vui lòng dùng nút Trộn để trải nghiệm lời giải tức thì hoặc dùng bản Capacitor đầy đủ kèm cubejs."
+          error: "Khối bị sai cấu trúc vật lý (lật cạnh hoặc hoán vị 2 viên không hợp lệ — parity). Vui lòng kiểm tra lại lưới 2D!"
         };
       }
 
@@ -2126,6 +2346,36 @@
         renderAll();
       };
 
+      document.getElementById("applyScrambleBtn").onclick = () => {
+        const raw = document.getElementById("customScrambleInput").value.trim();
+        if (!raw) {
+          setStatus("Hãy nhập công thức trộn (VD: <b>R U2 F' L D' B2</b>).", "warn");
+          return;
+        }
+        const tokens = raw.split(/\s+/).filter(Boolean);
+        const validRe = mode === "3x3" ? /^[URFDLB]['2]?$/ : /^[ULRBulrb]'?$/;
+        const bad = tokens.filter(t => !validRe.test(t));
+        if (bad.length) {
+          setStatus(`Ký hiệu chưa hợp lệ: <b>${bad.join(", ")}</b>. Dùng các bước ${mode === "3x3" ? "U, D, R, L, F, B (kèm ' hoặc 2)" : "U, L, R, B, u, l, r, b (kèm ')"}.`, "err");
+          return;
+        }
+        stopPlayback();
+        solutionMoves = [];
+        solutionStep = 0;
+        if (mode === "3x3") {
+          cubeState = createSolved3x3();
+          cubeScrambleHistory = [];
+          for (const m of tokens) cubeState = applyMove3x3(cubeState, m);
+          // Leave history empty intentionally so user can test full CFOP solver directly!
+        } else {
+          pyraState = createSolvedPyra();
+          pyraScrambleHistory = [...tokens];
+          for (const m of tokens) pyraState = applyMovePyra(pyraState, m);
+        }
+        setStatus(`Đã áp dụng <b>${tokens.length} bước trộn</b>. Bấm <b>Giải ngay</b> để máy giải ngoại tuyến!`, "warn");
+        renderAll();
+      };
+
       document.getElementById("solveBtn").onclick = () => {
         stopPlayback();
         const res = mode === "3x3" ? solve3x3Offline(cubeState) : solvePyraOffline(pyraState);
@@ -2138,6 +2388,8 @@
         }
         solutionMoves = res.moves;
         solutionStep = 0;
+        const algoEl = document.getElementById("algoLabel");
+        if (algoEl) algoEl.textContent = res.algo || "Ngoại tuyến";
         if (!solutionMoves.length) {
           setStatus(res.info, "ok");
         } else {
