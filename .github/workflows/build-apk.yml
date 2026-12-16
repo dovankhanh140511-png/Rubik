@@ -5,7 +5,17 @@ on:
     branches:
       - main
       - master
+    tags:
+      - "v*"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tên tag phát hành (để trống để tự tạo v1.0.<run_number>)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   build-android-apk:
@@ -149,9 +159,62 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Determine release tag and prepare versioned APK
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            TAG="${{ github.event.inputs.release_tag }}"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+          fi
+          APK_NAME="RubikSolverPro-${TAG}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "download_url=https://github.com/${{ github.repository }}/releases/download/${TAG}/${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Create and push Git tag if missing
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
+            echo "Tag ${TAG} already exists on origin."
+          else
+            git tag -a "${TAG}" -m "Rubik Solver Pro ${TAG}"
+            git push origin "${TAG}"
+            echo "Created and pushed tag ${TAG}."
+          fi
+
+      - name: Publish GitHub Release with direct APK download link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: "Rubik Solver Pro ${{ steps.tag.outputs.tag }}"
+          body: |
+            Bản dựng Android APK ngoại tuyến tự động của **Rubik Solver Pro** (${{ steps.tag.outputs.tag }}).
+
+            - **Link tải trực tiếp APK:** ${{ steps.tag.outputs.download_url }}
+            - **Package ID:** `com.khanhhung.rubiksolver`
+            - Hỗ trợ Rubik 3×3×3, Pyraminx, mô hình 3D xoay mượt, quét camera HSV và đồng hồ Speedcube (PB/Ao5/Ao12/Ao50/Ao100).
+          files: ${{ steps.tag.outputs.apk_name }}
+          draft: false
+          prerelease: false
+
       - name: Upload app-debug.apk artifact
         uses: actions/upload-artifact@v4
         with:
           name: RubikSolverPro-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+      - name: Output direct download link to Actions summary
+        run: |
+          {
+            echo "### 🎉 Tải về Rubik Solver Pro (${{ steps.tag.outputs.tag }})"
+            echo "- **Tag đã tạo:** \`${{ steps.tag.outputs.tag }}\`"
+            echo "- **Link tải APK trực tiếp:** [${{ steps.tag.outputs.apk_name }}](${{ steps.tag.outputs.download_url }})"
+            echo "- **Trang Release:** https://github.com/${{ github.repository }}/releases/tag/${{ steps.tag.outputs.tag }}"
+          } >> "$GITHUB_STEP_SUMMARY"
