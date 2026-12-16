@@ -175,24 +175,15 @@ jobs:
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           echo "download_url=https://github.com/${{ github.repository }}/releases/download/${TAG}/${APK_NAME}" >> "$GITHUB_OUTPUT"
 
-      - name: Create and push Git tag if missing
-        run: |
-          TAG="${{ steps.tag.outputs.tag }}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --tags origin "refs/tags/${TAG}" | grep -q "${TAG}"; then
-            echo "Tag ${TAG} already exists on origin."
-          else
-            git tag -a "${TAG}" -m "Rubik Solver Pro ${TAG}"
-            git push origin "${TAG}"
-            echo "Created and pushed tag ${TAG}."
-          fi
-
-      - name: Publish GitHub Release with direct APK download link
+      - name: Publish GitHub Release with auto tag and direct APK link
         uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           name: "Rubik Solver Pro ${{ steps.tag.outputs.tag }}"
+          make_latest: "true"
           body: |
             Bản dựng Android APK ngoại tuyến tự động của **Rubik Solver Pro** (${{ steps.tag.outputs.tag }}).
 
