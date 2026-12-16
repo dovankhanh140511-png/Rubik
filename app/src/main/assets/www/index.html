@@ -965,7 +965,9 @@
         "F2": "Xoay mặt Trước (F) 180°",
         "B": "Xoay mặt Sau (B) cùng chiều kim đồng hồ 90°",
         "B'": "Xoay mặt Sau (B) ngược chiều kim đồng hồ 90°",
-        "B2": "Xoay mặt Sau (B) 180°"
+        "B2": "Xoay mặt Sau (B) 180°",
+        "TWIST": "⚠️ Sửa lật góc: Dùng tay vặn nhẹ góc Vàng-Xanh-Đỏ (DFR) CÙNG chiều kim đồng hồ 120°",
+        "TWIST'": "⚠️ Sửa lật góc: Dùng tay vặn nhẹ góc Vàng-Xanh-Đỏ (DFR) NGƯỢC chiều kim đồng hồ 120°"
       };
 
       const MOVE_DESC_PYRA = {
@@ -1071,19 +1073,25 @@
       function simplifyMoves(moves, allowDouble) {
         const out = [];
         for (const m of moves) {
-          const base = m[0];
-          const val = m.endsWith("2") ? 2 : m.endsWith("'") ? 3 : 1;
-          const mod = allowDouble ? 4 : 3;
-          if (out.length && out[out.length - 1][0] === base) {
-            const prev = out.pop();
-            const pVal = prev.endsWith("2") ? 2 : prev.endsWith("'") ? 3 : 1;
-            const total = (pVal + val) % mod;
-            if (total === 1) out.push(base);
-            else if (total === 2) out.push(allowDouble ? base + "2" : base + "'");
-            else if (total === 3) out.push(base + "'");
-          } else {
-            out.push(m);
+          const isTwist = m === "TWIST" || m === "TWIST'";
+          const base = isTwist ? "TWIST" : m[0];
+          const val = m.endsWith("2") ? 2 : m.endsWith("'") ? (isTwist ? 2 : 3) : 1;
+          const mod = isTwist ? 3 : (allowDouble ? 4 : 3);
+          if (out.length) {
+            const prev = out[out.length - 1];
+            const prevIsTwist = prev === "TWIST" || prev === "TWIST'";
+            const prevBase = prevIsTwist ? "TWIST" : prev[0];
+            if (prevBase === base) {
+              out.pop();
+              const pVal = prev.endsWith("2") ? 2 : prev.endsWith("'") ? (prevIsTwist ? 2 : 3) : 1;
+              const total = (pVal + val) % mod;
+              if (total === 1) out.push(base);
+              else if (total === 2) out.push(isTwist ? base + "'" : (allowDouble ? base + "2" : base + "'"));
+              else if (total === 3) out.push(base + "'");
+              continue;
+            }
           }
+          out.push(m);
         }
         return out;
       }
@@ -1136,6 +1144,21 @@
       }
 
       function applyMove3x3(s, move) {
+        if (move === "TWIST" || move === "TWIST'") {
+          const n = clone3x3(s);
+          if (move === "TWIST") {
+            // CW looking directly at DFR corner (outside +x, -y, +z): D -> F -> R -> D
+            n.D[2] = s.R[6];
+            n.F[8] = s.D[2];
+            n.R[6] = s.F[8];
+          } else {
+            // CCW looking directly at DFR corner: D -> R -> F -> D
+            n.D[2] = s.F[8];
+            n.R[6] = s.D[2];
+            n.F[8] = s.R[6];
+          }
+          return n;
+        }
         const base = move[0];
         const times = move.endsWith("2") ? 2 : move.endsWith("'") ? 3 : 1;
         let cur = s;
@@ -1180,7 +1203,8 @@
           twistSum += udIdx;
         }
         if (twistSum % 3 !== 0) {
-          return "Khối bị lật góc không hợp lệ! Tổng độ xoắn góc phải chia hết cho 3.";
+          const mod = twistSum % 3;
+          return { cornerTwist: true, twistMod: mod };
         }
         // Check edge set
         const edgeDefs = [
@@ -1278,7 +1302,7 @@
       }
 
       // Full pure-JS 3x3 Layer-by-Layer / CFOP Solver (solves ANY valid 3x3 state offline!)
-      function solve3x3Full(initialState) {
+      function solve3x3Full(initialState, opts) {
         let s = clone3x3(initialState);
         const out = [];
         const run = (seq) => {
@@ -1425,6 +1449,14 @@
           }
         }
 
+        if (opts && opts.stopAtTwist) {
+          return {
+            solved: false,
+            stoppedAtTwist: true,
+            moves: simplifyMoves(out, true)
+          };
+        }
+
         // Phase 5: Yellow (D) Corners Orientation (OLL 2 - Sune)
         const dCornerOk = () => [s.D[2]==="D", s.D[8]==="D", s.D[6]==="D", s.D[0]==="D"];
         for (let guard = 0; guard < 12; guard++) {
@@ -1479,7 +1511,43 @@
       function solve3x3Offline(s) {
         if (isSolved3x3(s)) return { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái hoàn chỉnh!" };
         const err = validate3x3(s);
-        if (err) return { error: err };
+        if (err) {
+          if (typeof err === "object" && err.cornerTwist) {
+            const partial = solve3x3Full(s, { stopAtTwist: true });
+            const p1to4 = partial.moves ? [...partial.moves] : [];
+            let afterP4 = clone3x3(s);
+            for (const m of p1to4) afterP4 = applyMove3x3(afterP4, m);
+
+            let twistMove = "TWIST";
+            if (validate3x3(applyMove3x3(afterP4, "TWIST")) !== null) {
+              twistMove = "TWIST'";
+            }
+            const afterTwist = applyMove3x3(afterP4, twistMove);
+            const rest = solve3x3Full(afterTwist);
+            if (rest.solved) {
+              const allMoves = [...p1to4, twistMove, ...rest.moves];
+              const dirText = twistMove === "TWIST"
+                ? "CÙNG chiều kim đồng hồ 120°"
+                : "NGƯỢC chiều kim đồng hồ 120°";
+              return {
+                moves: allMoves,
+                algo: "Sửa lật góc + CFOP",
+                warning: true,
+                info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Đã giải trọn bộ ${allMoves.length} bước (gồm bước <b>${twistMove}</b> ở giữa). Tới bước đó bạn chỉ cần dùng tay vặn góc Vàng-Xanh-Đỏ (<b>DFR</b>) <b>${dirText}</b> rồi đi tiếp là xong 100%!`
+              };
+            }
+            const dirText = twistMove === "TWIST"
+              ? "cùng chiều kim đồng hồ 120°"
+              : "ngược chiều kim đồng hồ 120°";
+            return {
+              moves: p1to4,
+              algo: "Phát hiện lật góc",
+              warning: true,
+              info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Máy đã giải sẵn giúp bạn toàn bộ 2 tầng đầu + Dấu cộng Vàng (${p1to4.length} bước). Sau khi chạy xong, hãy dùng tay vặn nhẹ góc tầng Vàng (<b>DFR</b>) <b>${dirText}</b> rồi bấm <b>Giải ngay</b> để hoàn tất!`
+            };
+          }
+          return { error: err };
+        }
 
         // 1) Fast exact inverse of scramble history if present & matches current state
         if (cubeScrambleHistory.length > 0) {
@@ -1721,12 +1789,17 @@
         // Compute active 3D slice rotation if animating
         let animBase = null;
         let animAngle = 0;
+        let animTwist = false;
         if (animState && animState.mode === "3x3") {
           const mv = animState.move;
-          animBase = mv[0];
-          const turns = mv.endsWith("2") ? 2 : mv.endsWith("'") ? -1 : 1;
-          const sign = (animBase === "U" || animBase === "R" || animBase === "F") ? -1 : 1;
-          animAngle = sign * turns * (Math.PI / 2) * getAnimProgress();
+          if (mv === "TWIST" || mv === "TWIST'") {
+            animTwist = true;
+          } else {
+            animBase = mv[0];
+            const turns = mv.endsWith("2") ? 2 : mv.endsWith("'") ? -1 : 1;
+            const sign = (animBase === "U" || animBase === "R" || animBase === "F") ? -1 : 1;
+            animAngle = sign * turns * (Math.PI / 2) * getAnimProgress();
+          }
         }
 
         const sliceTransform = (pt, center) => {
@@ -1778,11 +1851,16 @@
               const depth = rPts.reduce((a, p) => a + p[2], 0) / 4;
               const idx = r * 3 + c;
               const colorKey = cubeState[fd.f][idx];
+              const isTwistSticker = animTwist && (
+                (fd.f === "D" && idx === 2) ||
+                (fd.f === "F" && idx === 8) ||
+                (fd.f === "R" && idx === 6)
+              );
               const light = 0.78 + 0.25 * Math.max(0, rn[2] * 0.7 + rn[1] * 0.45);
               polys.push({
                 rPts, depth, face: fd.f, idx,
-                fill: shadeHex(COLORS_3X3[colorKey].hex, light),
-                stroke: turning ? "#38bdf8" : "#0f172a"
+                fill: shadeHex(COLORS_3X3[colorKey].hex, isTwistSticker ? Math.min(1.25, light + 0.18) : light),
+                stroke: isTwistSticker ? "#f59e0b" : (turning ? "#38bdf8" : "#0f172a")
               });
             }
           }
@@ -2391,7 +2469,9 @@
         const algoEl = document.getElementById("algoLabel");
         if (algoEl) algoEl.textContent = res.algo || "Ngoại tuyến";
         if (!solutionMoves.length) {
-          setStatus(res.info, "ok");
+          setStatus(res.info, res.warning ? "warn" : "ok");
+        } else if (res.warning) {
+          setStatus(res.info, "warn");
         } else {
           setStatus(`${res.info} Cần <b>${solutionMoves.length} bước</b> để hoàn thành.`, "ok");
         }
