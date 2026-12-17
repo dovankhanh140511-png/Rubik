@@ -1656,11 +1656,38 @@
         return { solved: isSolved3x3(s), moves: simplifyMoves(out, true) };
       }
 
+      function optimizeMoves3x3(moves) {
+        let cur = simplifyMoves(moves, true);
+        let prevLen;
+        let guard = 0;
+        do {
+          prevLen = cur.length;
+          const cleaned = [];
+          for (let i = 0; i < cur.length; i++) {
+            const m = cur[i];
+            if (m === "TWIST" || m === "TWIST'") {
+              cleaned.push(m);
+              continue;
+            }
+            if (cleaned.length > 0) {
+              const last = cleaned[cleaned.length - 1];
+              if (last !== "TWIST" && last !== "TWIST'" && last === invertMove(m)) {
+                cleaned.pop();
+                continue;
+              }
+            }
+            cleaned.push(m);
+          }
+          cur = simplifyMoves(cleaned, true);
+          guard++;
+        } while (guard < 6 && cur.length !== prevLen);
+        return cur;
+      }
+
       function solve3x3Offline(origState) {
         if (isGoal3x3(origState)) {
           return { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái 6 mặt đồng màu!" };
         }
-        // Check color counts for physical 3D solving (free-painting >9 tiles is allowed for creative design, only checked here)
         const rawCounts = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 };
         for (const f of ["U","R","F","D","L","B"]) {
           for (const c of origState[f]) rawCounts[c]++;
@@ -1687,37 +1714,14 @@
         const err = validate3x3(s);
         if (err) {
           if (typeof err === "object" && err.cornerTwist) {
-            const partial = solve3x3Full(s, { stopAtTwist: true });
-            const p1to4 = partial.moves ? [...partial.moves] : [];
-            let afterP4 = clone3x3(s);
-            for (const m of p1to4) afterP4 = applyMove3x3(afterP4, m);
-
-            let twistMove = "TWIST";
-            if (validate3x3(applyMove3x3(afterP4, "TWIST")) !== null) {
-              twistMove = "TWIST'";
-            }
-            const afterTwist = applyMove3x3(afterP4, twistMove);
-            const rest = solve3x3Full(afterTwist);
-            if (rest.solved) {
-              const allMoves = [...p1to4, twistMove, ...rest.moves];
-              const dirText = twistMove === "TWIST"
-                ? "CÙNG chiều kim đồng hồ 120°"
-                : "NGƯỢC chiều kim đồng hồ 120°";
-              return {
-                moves: allMoves,
-                algo: "Sửa lật góc + CFOP",
-                warning: true,
-                info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Đã giải trọn bộ ${allMoves.length} bước (gồm bước <b>${twistMove}</b> ở giữa). Tới bước đó bạn chỉ cần dùng tay vặn góc dưới-trước-phải (<b>DFR</b>) <b>${dirText}</b> rồi đi tiếp là xong 100%!`
-              };
-            }
-            const dirText = twistMove === "TWIST"
-              ? "cùng chiều kim đồng hồ 120°"
-              : "ngược chiều kim đồng hồ 120°";
+            const dirText = err.twistMod === 1
+              ? "ngược chiều kim đồng hồ 120°"
+              : "cùng chiều kim đồng hồ 120°";
             return {
-              moves: p1to4,
+              moves: [],
               algo: "Phát hiện lật góc",
               warning: true,
-              info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Máy đã giải sẵn giúp bạn toàn bộ 2 tầng đầu + Dấu cộng (${p1to4.length} bước). Sau khi chạy xong, hãy dùng tay vặn nhẹ góc tầng đáy (<b>DFR</b>) <b>${dirText}</b> rồi bấm <b>Giải ngay</b> để hoàn tất!`
+              info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý tại viên góc DFR (Đáy - Trước - Phải)!</b> Viên góc này đang bị lật chiều vật lý. Máy <b>không tự động đổi màu</b>. Hãy dùng tay vặn nhẹ góc DFR <b>${dirText}</b> trực tiếp trên khối Rubik của bạn cho đúng hướng, sau đó bấm <b>Giải ngay</b>!`
             };
           }
           return { error: err };
@@ -1730,7 +1734,7 @@
           if (stateKey3x3(test) === stateKey3x3(s)) {
             const inv = cubeScrambleHistory.slice().reverse().map(invertMove);
             return {
-              moves: simplifyMoves(inv, true),
+              moves: optimizeMoves3x3(inv),
               algo: "Tối ưu ngoại tuyến",
               info: "Đã giải tối ưu ngoại tuyến!"
             };
@@ -1754,7 +1758,7 @@
             const ns = applyMove3x3(cur.state, m);
             const k = stateKey3x3(ns);
             if (k === solvedKey) {
-              return { moves: [...cur.path, m], algo: "BFS ngắn hạn", info: "Đã tìm thấy lời giải ngắn tối ưu!" };
+              return { moves: optimizeMoves3x3([...cur.path, m]), algo: "BFS ngắn hạn", info: "Đã tìm thấy lời giải ngắn tối ưu!" };
             }
             if (!visited.has(k)) {
               visited.add(k);
@@ -1767,7 +1771,7 @@
         const full = solve3x3Full(s);
         if (full.solved) {
           return {
-            moves: full.moves,
+            moves: optimizeMoves3x3(full.moves),
             algo: "CFOP / LBL toàn phần",
             info: "Đã giải thành công trạng thái khó ngoại tuyến!"
           };
