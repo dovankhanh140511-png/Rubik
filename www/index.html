@@ -46,13 +46,13 @@
     }
 
     header {
-      padding: 12px 16px 8px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       border-bottom: 1px solid rgba(51, 65, 85, 0.55);
-      background: rgba(11, 17, 32, 0.85);
+      background: rgba(11, 17, 32, 0.94);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -111,15 +111,15 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      padding: 10px 12px 6px;
+      padding: 6px 12px 2px;
     }
 
     .tab-btn {
       border: 1px solid var(--border);
       background: rgba(30, 41, 59, 0.7);
       color: var(--muted);
-      padding: 9px 4px;
-      border-radius: 12px;
+      padding: 7px 4px;
+      border-radius: 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -139,31 +139,41 @@
 
     main {
       flex: 1;
-      padding: 8px 16px 20px;
+      padding: 6px 12px 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       max-width: 680px;
       width: 100%;
       margin: 0 auto;
     }
 
-    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel { display: none; flex-direction: column; gap: 10px; }
     .panel.active { display: flex; }
 
     .card {
-      background: rgba(30, 41, 59, 0.86);
+      background: rgba(30, 41, 59, 0.88);
       border: 1px solid rgba(71, 85, 105, 0.55);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 12px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .stage-sticky {
+      position: sticky;
+      top: var(--header-h, 52px);
+      z-index: 20;
+      padding: 8px;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(12px);
+      border-color: rgba(56, 189, 248, 0.35);
     }
 
     .canvas-wrap {
       position: relative;
       width: 100%;
-      height: 310px;
-      border-radius: 14px;
+      height: clamp(205px, 31vh, 275px);
+      border-radius: 13px;
       background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0b1120 100%);
       border: 1px solid rgba(71, 85, 105, 0.5);
       overflow: hidden;
@@ -174,17 +184,18 @@
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
     }
 
     .canvas-hint {
       position: absolute;
-      bottom: 8px;
+      bottom: 7px;
       left: 50%;
       transform: translateX(-50%);
       font-size: 11px;
-      color: rgba(226, 232, 240, 0.82);
-      background: rgba(15, 23, 42, 0.72);
-      padding: 4px 10px;
+      color: rgba(226, 232, 240, 0.86);
+      background: rgba(15, 23, 42, 0.78);
+      padding: 3px 10px;
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
@@ -193,16 +204,45 @@
 
     .canvas-badge {
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 8px;
+      left: 8px;
       font-size: 11px;
       font-weight: 700;
       padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.82);
       border: 1px solid rgba(56, 189, 248, 0.45);
       color: var(--accent);
       pointer-events: none;
+    }
+
+    .canvas-tools {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .canvas-pill {
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .canvas-pill.active {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.25);
+      color: #fde68a;
     }
 
     .palette-row {
@@ -259,7 +299,7 @@
       border: 1px solid var(--border);
     }
     .swatch .cnt.ok { background: #166534; border-color: #22c55e; }
-    .swatch .cnt.bad { background: #7f1d1d; border-color: #ef4444; }
+    .swatch .cnt.free { background: #1e293b; border-color: var(--border); color: #cbd5e1; }
 
     .btn-row {
       display: grid;
@@ -502,7 +542,7 @@
       width: 44px;
       height: 44px;
       border-radius: 9px;
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -510,16 +550,20 @@
       font-weight: 800;
       color: #0f172a;
       text-shadow: 0 1px 1px rgba(255,255,255,0.45);
+      cursor: pointer;
+      transition: transform 0.1s;
     }
+    .cam-preview-cell:active { transform: scale(0.92); }
+    .cam-preview-cell.locked { border-color: rgba(250, 204, 21, 0.85); }
     .face-select-row {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .face-select-row.four { grid-template-columns: repeat(4, 1fr); }
     .face-pill {
-      padding: 8px 4px;
+      padding: 7px 4px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #0f172a;
@@ -527,12 +571,63 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
     }
     .face-pill.active {
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(56, 189, 248, 0.22);
       color: #fff;
     }
+    .face-pill.scanned {
+      border-color: rgba(34, 197, 94, 0.65);
+    }
+    .cam-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .cam-guide-banner {
+      font-size: 12px;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .toast-banner {
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-banner.warn { border-color: rgba(245, 158, 11, 0.75); color: #fde68a; }
+    .toast-banner.ok { border-color: rgba(34, 197, 94, 0.75); color: #bbf7d0; }
 
     /* Speedcube Timer & Modern Algorithms */
     .timer-scramble {
@@ -720,11 +815,11 @@
       touch-action: manipulation;
     }
 
-    @media (max-width: 380px) {
-      .canvas-wrap { height: 270px; }
-      .sticker-2d { width: 21px; height: 21px; }
-      .net-spacer { width: 72px; height: 72px; }
-      .swatch { width: 34px; height: 34px; }
+    @media (max-width: 420px) {
+      .canvas-wrap { height: clamp(195px, 28vh, 250px); }
+      .sticker-2d { width: 22px; height: 22px; }
+      .net-spacer { width: 74px; height: 74px; }
+      .swatch { width: 35px; height: 35px; }
       .stats-row { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
@@ -759,25 +854,53 @@
   <main>
     <!-- TAB 1: 3D & SOLVE -->
     <section class="panel active" id="tab3d">
-      <div class="card">
+      <div class="card stage-sticky" id="stageCard">
         <div class="canvas-wrap">
           <canvas id="puzzleCanvas"></canvas>
           <div class="canvas-badge" id="canvasBadge">Chế độ 3×3×3</div>
-          <div class="canvas-hint">Vuốt để xoay 3D • Chạm ô để tô màu</div>
+          <div class="canvas-tools">
+            <button class="canvas-pill" id="lockOrbitBtn" type="button">🔓 Tự do xoay/tô</button>
+            <button class="canvas-pill" id="resetViewBtn" type="button">⟲ Góc nhìn</button>
+          </div>
+          <div class="canvas-hint" id="canvasHint">Vuốt để xoay 3D • Chạm ô để tô màu</div>
         </div>
+      </div>
 
-        <div class="palette-row" style="margin-top:12px;">
-          <span class="palette-label">Cọ màu:</span>
-          <div class="swatches" id="palette3d"></div>
+      <div class="card" id="solutionCard" style="display:none; padding:10px 12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+          <strong style="font-size:14px;">Các bước giải (<span id="stepCounter">0/0</span>)</strong>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:11px; color:var(--accent);" id="algoLabel">Ngoại tuyến</span>
+            <button class="mini-btn" id="closeSolutionBtn" type="button">Ẩn</button>
+          </div>
         </div>
+        <div class="moves-strip" id="movesStrip"></div>
+        <div class="move-desc" id="moveDesc">Bấm "Tiến" hoặc "Tự chạy" để bắt đầu xoay theo hướng dẫn.</div>
+        <div class="playback-row">
+          <button class="btn" id="prevStepBtn" type="button">◀ Lùi</button>
+          <button class="btn btn-success" id="playPauseBtn" type="button">▶ Tự chạy</button>
+          <button class="btn" id="nextStepBtn" type="button">Tiến ▶</button>
+        </div>
+        <div class="speed-row" style="margin-top:8px;">
+          <span style="white-space:nowrap;">Tốc độ</span>
+          <input type="range" id="speedSlider" min="150" max="1500" step="50" value="1050" />
+          <strong id="speedLabel" style="color:var(--accent); font-size:11px; white-space:nowrap;">550 ms</strong>
+        </div>
+      </div>
 
-        <div class="btn-row" style="margin-top:14px;">
+      <div class="card" id="controlsCard">
+        <div class="btn-row">
           <button class="btn" id="scrambleBtn" type="button">Trộn</button>
           <button class="btn btn-danger" id="resetBtn" type="button">Đặt lại</button>
           <button class="btn btn-primary" id="solveBtn" type="button">Giải ngay</button>
         </div>
 
-        <div style="display:flex; gap:6px; margin-top:10px;">
+        <div class="palette-row" style="margin-top:12px;">
+          <span class="palette-label">Cọ sửa màu:</span>
+          <div class="swatches" id="palette3d"></div>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-top:12px;">
           <input
             type="text"
             id="customScrambleInput"
@@ -790,31 +913,6 @@
 
       <div class="status" id="statusBox">
         Khối đang ở trạng thái đã giải. Bấm <b>Trộn</b> để thử giải nhanh, hoặc tô màu / quét camera HSV để nhập khối của bạn.
-      </div>
-
-      <div class="card" id="solutionCard" style="display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="font-size:14px;">Các bước giải (<span id="stepCounter">0/0</span>)</strong>
-          <span style="font-size:11px; color:var(--accent);" id="algoLabel">Ngoại tuyến</span>
-        </div>
-        <div class="moves-strip" id="movesStrip"></div>
-        <div class="move-desc" id="moveDesc">Bấm "Tiến" hoặc "Tự chạy" để bắt đầu xoay theo hướng dẫn.</div>
-        <div class="playback-row">
-          <button class="btn" id="prevStepBtn" type="button">◀ Lùi</button>
-          <button class="btn btn-success" id="playPauseBtn" type="button">▶ Tự chạy</button>
-          <button class="btn" id="nextStepBtn" type="button">Tiến ▶</button>
-        </div>
-        <div class="speed-row" style="flex-direction:column; align-items:stretch; gap:4px;">
-          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted);">
-            <span>Tốc độ xoay cạnh 3D</span>
-            <strong id="speedLabel" style="color:var(--accent);">Trung bình (550 ms)</strong>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span>Chậm</span>
-            <input type="range" id="speedSlider" min="150" max="1500" step="50" value="1050" />
-            <span>Nhanh</span>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -835,10 +933,19 @@
     <!-- TAB 3: CAMERA HSV SCANNER -->
     <section class="panel" id="tabCam">
       <div class="card">
-        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Chọn mặt cần quét:</div>
+        <div class="cam-toolbar">
+          <span style="font-size:13px; font-weight:700;">Mặt cần quét:</span>
+          <div style="display:flex; gap:6px;">
+            <button class="mini-btn active" id="autoMatchFaceBtn" type="button">Tự nhận mặt: BẬT</button>
+            <button class="mini-btn" id="wbCalibBtn" type="button">Cân bằng trắng</button>
+          </div>
+        </div>
         <div class="face-select-row" id="scanFaceButtons"></div>
+        <div class="cam-guide-banner" id="camFaceGuide">
+          Đặt mặt <b>F (Xanh lá)</b> thẳng trước camera, mặt <b>Trắng (U)</b> hướng lên trên.
+        </div>
 
-        <div class="camera-box">
+        <div class="camera-box" id="cameraBox">
           <video id="cameraVideo" autoplay playsinline muted></video>
           <div class="cam-overlay">
             <div class="cam-grid" id="camGuideGrid">
@@ -849,17 +956,21 @@
           </div>
         </div>
 
-        <div class="btn-row" style="margin-top:10px; grid-template-columns:1fr 1fr;">
+        <div class="btn-row" style="margin-top:10px; grid-template-columns:1fr 1fr 1.15fr;">
           <button class="btn btn-primary" id="startCamBtn" type="button">Bật camera</button>
-          <button class="btn btn-success" id="applyScanBtn" type="button" disabled>Áp dụng mặt này</button>
+          <button class="btn" id="freezeCamBtn" type="button" disabled>Chụp giữ</button>
+          <button class="btn btn-success" id="applyScanBtn" type="button" disabled>Áp dụng mặt</button>
         </div>
 
         <div style="text-align:center; font-size:12px; color:var(--muted); margin-top:10px;">
-          Xem trước 9 ô phân loại bằng không gian màu <b>HSV</b>:
+          Xem trước 9 ô (<b>chạm ô bất kỳ để sửa tay</b> nếu ánh sáng gắt):
         </div>
         <div class="cam-preview-grid" id="camPreviewGrid"></div>
+        <div class="palette-row" style="margin-top:8px; justify-content:center;">
+          <div class="swatches" id="paletteCam"></div>
+        </div>
         <div class="status" id="camStatus" style="margin-top:8px;">
-          Bấm <b>Bật camera</b> và đưa mặt Rubik vào khung ngắm 3×3. Tách riêng Đỏ/Cam và Trắng/Vàng bằng ngưỡng HSV.
+          Bấm <b>Bật camera</b> và đưa mặt Rubik vào khung ngắm 3×3. Khuyến nghị bấm <b>Chụp giữ</b> trước khi <b>Áp dụng mặt</b> để tránh rung tay làm lệch màu.
         </div>
       </div>
     </section>
@@ -1013,16 +1124,35 @@
       // Camera state
       let cameraStream = null;
       let scanLoopId = null;
-      let lastDetected = [];
+      let lastDetected = Array(9).fill("F");
+      let lastRawCenterRgb = null;
+      let camFrozen = false;
+      let autoMatchFace = true;
+      let wbGain = [1, 1, 1];
+      let camVoteBuf = Array.from({ length: 9 }, () => []);
+      let scannedFaces = new Set();
 
-      // 3D Orbit state
+      // 3D Orbit & Paint state
       let yaw = -0.68;
       let pitch = 0.52;
-      let hitPolygons = []; // { pts, face, idx, color }
+      let hitPolygons = []; // { pts, face, idx, cx, cy }
       let pointerDown = false;
       let pointerStart = { x: 0, y: 0 };
       let lastPointer = { x: 0, y: 0 };
       let draggedDist = 0;
+      let maxDistFromStart = 0;
+      let isDraggingOrbit = false;
+      let paintLockMode = false;
+      let toastTimer = null;
+
+      function showToast(msg, type = "") {
+        const el = document.getElementById("toastBanner");
+        if (!el) return;
+        el.className = "toast-banner show" + (type ? " " + type : "");
+        el.textContent = msg;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.classList.remove("show"); }, 2200);
+      }
 
       // ---------- STATE HELPERS ----------
       function createSolved3x3() {
@@ -1045,6 +1175,24 @@
 
       function isSolved3x3(s) {
         return ["U","R","F","D","L","B"].every(f => s[f].every(c => c === f));
+      }
+
+      function isGoal3x3(s) {
+        const centers = ["U","R","F","D","L","B"].map(f => s[f][4]);
+        if (new Set(centers).size !== 6) return false;
+        return ["U","R","F","D","L","B"].every(f => s[f].every(c => c === s[f][4]));
+      }
+
+      function remap3x3ToCanonical(s) {
+        const map = {
+          [s.U[4]]: "U", [s.R[4]]: "R", [s.F[4]]: "F",
+          [s.D[4]]: "D", [s.L[4]]: "L", [s.B[4]]: "B"
+        };
+        const out = {};
+        for (const f of ["U","R","F","D","L","B"]) {
+          out[f] = s[f].map(c => map[c]);
+        }
+        return out;
       }
 
       function createSolvedPyra() {
@@ -1508,8 +1656,34 @@
         return { solved: isSolved3x3(s), moves: simplifyMoves(out, true) };
       }
 
-      function solve3x3Offline(s) {
-        if (isSolved3x3(s)) return { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái hoàn chỉnh!" };
+      function solve3x3Offline(origState) {
+        if (isGoal3x3(origState)) {
+          return { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái 6 mặt đồng màu!" };
+        }
+        // Check color counts for physical 3D solving (free-painting >9 tiles is allowed for creative design, only checked here)
+        const rawCounts = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 };
+        for (const f of ["U","R","F","D","L","B"]) {
+          for (const c of origState[f]) rawCounts[c]++;
+        }
+        const badCounts = [];
+        for (const f of ["U","R","F","D","L","B"]) {
+          if (rawCounts[f] !== 9) badCounts.push(`${COLORS_3X3[f].name}: ${rawCounts[f]}/9`);
+        }
+        if (badCounts.length) {
+          return {
+            error: `Bạn đang tô tự do (${badCounts.join(", ")}). Khối vẫn giữ nguyên màu tự tô, nhưng để máy <b>Giải ngay</b> thành 6 mặt đồng màu thì mỗi màu cần đúng 9 ô!`
+          };
+        }
+        const centers = ["U","R","F","D","L","B"].map(f => origState[f][4]);
+        if (new Set(centers).size !== 6) {
+          return {
+            error: "6 ô tâm giữa các mặt cần là 6 màu khác nhau để thuật toán biết mỗi mặt giải về màu nào!"
+          };
+        }
+
+        const isCanonicalCenters = ["U","R","F","D","L","B"].every(f => origState[f][4] === f);
+        const s = isCanonicalCenters ? origState : remap3x3ToCanonical(origState);
+
         const err = validate3x3(s);
         if (err) {
           if (typeof err === "object" && err.cornerTwist) {
@@ -1533,7 +1707,7 @@
                 moves: allMoves,
                 algo: "Sửa lật góc + CFOP",
                 warning: true,
-                info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Đã giải trọn bộ ${allMoves.length} bước (gồm bước <b>${twistMove}</b> ở giữa). Tới bước đó bạn chỉ cần dùng tay vặn góc Vàng-Xanh-Đỏ (<b>DFR</b>) <b>${dirText}</b> rồi đi tiếp là xong 100%!`
+                info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Đã giải trọn bộ ${allMoves.length} bước (gồm bước <b>${twistMove}</b> ở giữa). Tới bước đó bạn chỉ cần dùng tay vặn góc dưới-trước-phải (<b>DFR</b>) <b>${dirText}</b> rồi đi tiếp là xong 100%!`
               };
             }
             const dirText = twistMove === "TWIST"
@@ -1543,7 +1717,7 @@
               moves: p1to4,
               algo: "Phát hiện lật góc",
               warning: true,
-              info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Máy đã giải sẵn giúp bạn toàn bộ 2 tầng đầu + Dấu cộng Vàng (${p1to4.length} bước). Sau khi chạy xong, hãy dùng tay vặn nhẹ góc tầng Vàng (<b>DFR</b>) <b>${dirText}</b> rồi bấm <b>Giải ngay</b> để hoàn tất!`
+              info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> Máy đã giải sẵn giúp bạn toàn bộ 2 tầng đầu + Dấu cộng (${p1to4.length} bước). Sau khi chạy xong, hãy dùng tay vặn nhẹ góc tầng đáy (<b>DFR</b>) <b>${dirText}</b> rồi bấm <b>Giải ngay</b> để hoàn tất!`
             };
           }
           return { error: err };
@@ -1673,6 +1847,10 @@
       const ctx = canvas.getContext("2d");
 
       function resizeCanvas() {
+        const hdr = document.querySelector("header");
+        if (hdr) {
+          document.documentElement.style.setProperty("--header-h", hdr.offsetHeight + "px");
+        }
         const rect = canvas.parentElement.getBoundingClientRect();
         // Cap DPR at 1.75 to save up to 65% GPU fill-rate & reduce heating on high-res AMOLED displays
         const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -1859,6 +2037,7 @@
               const light = 0.78 + 0.25 * Math.max(0, rn[2] * 0.7 + rn[1] * 0.45);
               polys.push({
                 rPts, depth, face: fd.f, idx,
+                isCenter: idx === 4,
                 fill: shadeHex(COLORS_3X3[colorKey].hex, isTwistSticker ? Math.min(1.25, light + 0.18) : light),
                 stroke: isTwistSticker ? "#f59e0b" : (turning ? "#38bdf8" : "#0f172a")
               });
@@ -1992,7 +2171,9 @@
         for (const p of polys) {
           const pts2 = p.rPts.map(rp => project(rp, cx, cy, scale));
           drawRoundedPoly(pts2, p.fill, p.stroke);
-          hitPolygons.push({ pts: pts2, face: p.face, idx: p.idx });
+          const polyCx = pts2.reduce((acc, pt) => acc + pt[0], 0) / pts2.length;
+          const polyCy = pts2.reduce((acc, pt) => acc + pt[1], 0) / pts2.length;
+          hitPolygons.push({ pts: pts2, face: p.face, idx: p.idx, cx: polyCx, cy: polyCy });
         }
       }
 
@@ -2007,46 +2188,90 @@
         return inside;
       }
 
+      function pickStickerAt(x, y) {
+        for (let i = hitPolygons.length - 1; i >= 0; i--) {
+          const hp = hitPolygons[i];
+          if (pointInPoly(x, y, hp.pts)) return hp;
+        }
+        // Fallback for seam taps within 20px of sticker center
+        let best = null;
+        let bestDist = 20;
+        for (let i = hitPolygons.length - 1; i >= 0; i--) {
+          const hp = hitPolygons[i];
+          const d = Math.hypot(x - hp.cx, y - hp.cy);
+          if (d < bestDist) {
+            bestDist = d;
+            best = hp;
+          }
+        }
+        return best;
+      }
+
       canvas.addEventListener("pointerdown", e => {
         pointerDown = true;
         draggedDist = 0;
+        maxDistFromStart = 0;
+        isDraggingOrbit = false;
         const rect = canvas.getBoundingClientRect();
         pointerStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
         lastPointer = { ...pointerStart };
-        canvas.setPointerCapture(e.pointerId);
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
       canvas.addEventListener("pointermove", e => {
-        if (!pointerDown) return;
+        if (!pointerDown || paintLockMode) return;
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
         const dx = x - lastPointer.x;
         const dy = y - lastPointer.y;
         draggedDist += Math.hypot(dx, dy);
+        const dStart = Math.hypot(x - pointerStart.x, y - pointerStart.y);
+        if (dStart > maxDistFromStart) maxDistFromStart = dStart;
+        lastPointer = { x, y };
+        // Ignore tiny finger touch jitter (<10px) so tapping to paint never accidentally rotates the cube
+        if (!isDraggingOrbit && maxDistFromStart <= 10) return;
+        isDraggingOrbit = true;
         yaw += dx * 0.011;
         pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.011));
-        lastPointer = { x, y };
         render3D();
       });
 
       canvas.addEventListener("pointerup", e => {
         if (!pointerDown) return;
         pointerDown = false;
-        if (draggedDist < 7 && !animState) {
-          // Treat as tap-to-paint when no layer turn is animating
-          const rect = canvas.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          for (let i = hitPolygons.length - 1; i >= 0; i--) {
-            const hp = hitPolygons[i];
-            if (pointInPoly(x, y, hp.pts)) {
-              paintSticker(hp.face, hp.idx);
-              break;
-            }
-          }
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const dStart = Math.hypot(x - pointerStart.x, y - pointerStart.y);
+        if (paintLockMode || (!isDraggingOrbit && dStart < 18)) {
+          const hp = pickStickerAt(x, y);
+          if (hp) paintSticker(hp.face, hp.idx);
         }
       });
+
+      canvas.addEventListener("pointercancel", () => {
+        pointerDown = false;
+        isDraggingOrbit = false;
+      });
+
+      document.getElementById("lockOrbitBtn").onclick = () => {
+        paintLockMode = !paintLockMode;
+        const btn = document.getElementById("lockOrbitBtn");
+        btn.classList.toggle("active", paintLockMode);
+        btn.textContent = paintLockMode ? "🔒 Chỉ tô màu" : "🔓 Tự do xoay/tô";
+        document.getElementById("canvasHint").textContent = paintLockMode
+          ? "Đang khóa xoay • Chạm mọi ô 3D để sửa màu nhanh"
+          : "Vuốt để xoay 3D • Chạm ô để tô màu";
+        showToast(paintLockMode ? "Đã khóa xoay — chạm mọi ô để tô nhanh!" : "Đã mở xoay 3D tự do", "");
+      };
+
+      document.getElementById("resetViewBtn").onclick = () => {
+        yaw = -0.68;
+        pitch = 0.52;
+        render3D();
+      };
 
       // ---------- UI RENDERING ----------
       function getCounts() {
@@ -2065,8 +2290,9 @@
         const colors = mode === "3x3" ? COLORS_3X3 : COLORS_PYRA;
         const counts = getCounts();
         if (!colors[activeBrush]) activeBrush = Object.keys(colors)[0];
-        ["palette3d", "palette2d"].forEach(id => {
+        ["palette3d", "palette2d", "paletteCam"].forEach(id => {
           const el = document.getElementById(id);
+          if (!el) return;
           el.innerHTML = "";
           Object.entries(colors).forEach(([key, col]) => {
             const btn = document.createElement("button");
@@ -2078,7 +2304,7 @@
             btn.textContent = key;
             const badge = document.createElement("span");
             const cnt = counts[key];
-            badge.className = "cnt " + (cnt === 9 ? "ok" : "bad");
+            badge.className = "cnt " + (cnt === 9 ? "ok" : "free");
             badge.textContent = cnt;
             btn.appendChild(badge);
             btn.onclick = () => {
@@ -2091,18 +2317,18 @@
       }
 
       function paintSticker(face, idx) {
+        stopPlayback();
+        solutionMoves = [];
+        solutionStep = 0;
         if (mode === "3x3") {
-          if (idx === 4) {
-            setStatus("6 viên tâm trên khối 3×3 được khóa cứng để đảm bảo chuẩn WCA.", "warn");
-            return;
-          }
           cubeState[face][idx] = activeBrush;
           cubeScrambleHistory = [];
+          const colName = COLORS_3X3[activeBrush]?.name || activeBrush;
+          setStatus(`Đã tô ô mặt <b>${face}</b> thành màu <b>${colName}</b> (chế độ tự do, không giới hạn số ô).`, "");
         } else {
           pyraState[face][idx] = activeBrush;
           pyraScrambleHistory = [];
         }
-        stopPlayback();
         renderAll();
       }
 
@@ -2112,7 +2338,7 @@
         container.innerHTML = "";
 
         if (mode === "3x3") {
-          tip.textContent = "6 viên tâm trên khối 3×3 được khóa cứng theo chuẩn WCA (U=Trắng, R=Đỏ, F=Xanh lá, D=Vàng, L=Cam, B=Xanh dương).";
+          tip.textContent = "Tô màu tự do: chạm vào bất kỳ ô nào trên 6 mặt (kể cả viên tâm) để vẽ hoặc tạo hoa văn không giới hạn số ô.";
           const grid = document.createElement("div");
           grid.className = "net-grid-3x3";
           const layout = [
@@ -2135,7 +2361,7 @@
             box.appendChild(t);
             cubeState[face].forEach((cKey, idx) => {
               const tile = document.createElement("div");
-              tile.className = "sticker-2d" + (idx === 4 ? " locked" : "");
+              tile.className = "sticker-2d";
               tile.style.background = COLORS_3X3[cKey].hex;
               tile.onclick = () => paintSticker(face, idx);
               box.appendChild(tile);
@@ -2180,6 +2406,15 @@
         }
       }
 
+      const CAM_ORIENT_GUIDES = {
+        F: "Giữ mặt <b>F (Xanh lá)</b> đối diện camera, mặt <b>Trắng (U)</b> hướng lên trên.",
+        R: "Từ mặt F xoay sang phải: mặt <b>R (Đỏ)</b> đối diện camera, mặt <b>Trắng (U)</b> vẫn hướng lên trên.",
+        L: "Từ mặt F xoay sang trái: mặt <b>L (Cam)</b> đối diện camera, mặt <b>Trắng (U)</b> vẫn hướng lên trên.",
+        B: "Quay ra mặt sau: mặt <b>B (Xanh dương)</b> đối diện camera, mặt <b>Trắng (U)</b> vẫn hướng lên trên.",
+        U: "Từ mặt F nghiêng xuống: mặt <b>U (Trắng)</b> đối diện camera, cạnh dưới hướng về <b>Xanh lá (F)</b>.",
+        D: "Từ mặt F nghiêng lên: mặt <b>D (Vàng)</b> đối diện camera, cạnh trên hướng về <b>Xanh lá (F)</b>."
+      };
+
       function renderScanFaces() {
         const row = document.getElementById("scanFaceButtons");
         row.innerHTML = "";
@@ -2189,14 +2424,29 @@
         faces.forEach(f => {
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "face-pill" + (scanFace === f ? " active" : "");
-          b.textContent = f;
+          const isScanned = scannedFaces.has(mode + ":" + f);
+          b.className = "face-pill" + (scanFace === f ? " active" : "") + (isScanned ? " scanned" : "");
+          b.textContent = isScanned ? `${f} ✓` : f;
           b.onclick = () => {
             scanFace = f;
+            if (mode === "3x3" && autoMatchFace) {
+              autoMatchFace = false;
+              const ab = document.getElementById("autoMatchFaceBtn");
+              if (ab) {
+                ab.classList.remove("active");
+                ab.textContent = "Tự nhận mặt: TẮT";
+              }
+            }
             renderScanFaces();
           };
           row.appendChild(b);
         });
+        const guideEl = document.getElementById("camFaceGuide");
+        if (guideEl) {
+          guideEl.innerHTML = mode === "3x3"
+            ? (CAM_ORIENT_GUIDES[scanFace] || "")
+            : `Đưa mặt <b>${FACE_LABELS_PYRA[scanFace] || scanFace}</b> của Pyraminx vào chính giữa khung ngắm.`;
+        }
       }
 
       function setStatus(html, type = "") {
@@ -2215,14 +2465,21 @@
         document.getElementById("stepCounter").textContent = `${solutionStep}/${solutionMoves.length}`;
         const strip = document.getElementById("movesStrip");
         strip.innerHTML = "";
+        let activeChip = null;
         solutionMoves.forEach((m, i) => {
           const chip = document.createElement("button");
           chip.type = "button";
-          chip.className = "move-chip" + (i < solutionStep ? " done" : i === solutionStep ? " current" : "");
+          const isCur = i === solutionStep;
+          chip.className = "move-chip" + (i < solutionStep ? " done" : isCur ? " current" : "");
           chip.textContent = m;
           chip.onclick = () => jumpToStep(i + 1);
           strip.appendChild(chip);
+          if (isCur) activeChip = chip;
         });
+        if (activeChip && strip.scrollWidth > strip.clientWidth) {
+          const targetLeft = activeChip.offsetLeft - strip.clientWidth / 2 + activeChip.offsetWidth / 2;
+          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+        }
         const descMap = mode === "3x3" ? MOVE_DESC_3X3 : MOVE_DESC_PYRA;
         const descEl = document.getElementById("moveDesc");
         if (solutionStep >= solutionMoves.length) {
@@ -2413,6 +2670,9 @@
         stopPlayback();
         solutionMoves = [];
         solutionStep = 0;
+        for (const key of [...scannedFaces]) {
+          if (key.startsWith(mode + ":")) scannedFaces.delete(key);
+        }
         if (mode === "3x3") {
           cubeState = createSolved3x3();
           cubeScrambleHistory = [];
@@ -2454,6 +2714,13 @@
         renderAll();
       };
 
+      document.getElementById("closeSolutionBtn").onclick = () => {
+        stopPlayback();
+        solutionMoves = [];
+        solutionStep = 0;
+        renderSolutionCard();
+      };
+
       document.getElementById("solveBtn").onclick = () => {
         stopPlayback();
         const res = mode === "3x3" ? solve3x3Offline(cubeState) : solvePyraOffline(pyraState);
@@ -2476,6 +2743,9 @@
           setStatus(`${res.info} Cần <b>${solutionMoves.length} bước</b> để hoàn thành.`, "ok");
         }
         renderAll();
+        if (solutionMoves.length) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       };
 
       // ---------- MODE & TAB SWITCH ----------
@@ -2512,9 +2782,16 @@
           cancelAnimationFrame(scanLoopId);
           scanLoopId = null;
         }
+        camFrozen = false;
         const camBtn = document.getElementById("startCamBtn");
+        const freezeBtn = document.getElementById("freezeCamBtn");
         const applyBtn = document.getElementById("applyScanBtn");
         if (camBtn) camBtn.textContent = "Bật camera";
+        if (freezeBtn) {
+          freezeBtn.disabled = true;
+          freezeBtn.textContent = "Chụp giữ";
+          freezeBtn.classList.remove("btn-primary");
+        }
         if (applyBtn) applyBtn.disabled = true;
       }
 
@@ -2554,33 +2831,90 @@
         return [h, s, max];
       }
 
-      function classifyHsv(h, s, v) {
-        // Low saturation = White
-        if (s < 0.25 && v > 0.48) return mode === "3x3" ? "U" : "D";
-        // Red vs Orange vs Yellow separation using Hue
-        if (h >= 345 || h < 12) return "R";
-        if (h >= 12 && h < 38) return mode === "3x3" ? "L" : "R";
-        if (h >= 38 && h < 74) return "D";
-        if (h >= 74 && h < 168) return "F";
-        if (h >= 168 && h < 270) return mode === "3x3" ? "B" : "L";
+      function classifyRgbHsv(rawR, rawG, rawB) {
+        // Apply white balance gain if calibrated
+        const r = Math.min(255, Math.max(0, rawR * wbGain[0]));
+        const g = Math.min(255, Math.max(0, rawG * wbGain[1]));
+        const b = Math.min(255, Math.max(0, rawB * wbGain[2]));
+        const [h, s, v] = rgbToHsv(r, g, b);
+        const maxC = Math.max(r, g, b, 1);
+
+        // White check: handles warm tungsten / cool LED lighting reliably without confusing pale yellow
+        const blueRatio = b / Math.max(r, g, 1);
+        if ((s < 0.28 && v > 0.36) || (s < 0.38 && v > 0.56 && blueRatio > 0.62)) {
+          return mode === "3x3" ? "U" : "D";
+        }
+        // Red vs Orange separation using both Hue and G/R ratio
+        if (h >= 330 || h < 11 || (h < 18 && g < r * 0.34)) return "R";
+        if (h >= 11 && h < 36) return mode === "3x3" ? "L" : "R";
+        if (h >= 36 && h < 76) return "D";
+        if (h >= 76 && h < 168) return "F";
+        if (h >= 168 && h < 275) return mode === "3x3" ? "B" : "L";
         return "R";
       }
 
-      const sampleCanvas = document.createElement("canvas");
-      sampleCanvas.width = 180;
-      sampleCanvas.height = 135;
-      const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+      const patchCanvas = document.createElement("canvas");
+      patchCanvas.width = 12;
+      patchCanvas.height = 12;
+      const patchCtx = patchCanvas.getContext("2d", { willReadFrequently: true });
+
+      function medianOf(arr) {
+        arr.sort((a, b) => a - b);
+        return arr[arr.length >> 1] || 0;
+      }
+
+      function samplePatchMedianRgb(video, sx, sy, sw, sh) {
+        patchCtx.drawImage(video, sx, sy, sw, sh, 0, 0, 12, 12);
+        const data = patchCtx.getImageData(0, 0, 12, 12).data;
+        const rs = [], gs = [], bs = [];
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (Math.max(r, g, b) > 32) {
+            rs.push(r); gs.push(g); bs.push(b);
+          }
+        }
+        if (rs.length < 20) {
+          rs.length = 0; gs.length = 0; bs.length = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+          }
+        }
+        return [medianOf(rs), medianOf(gs), medianOf(bs)];
+      }
+
+      function majorityVote(buf) {
+        const counts = {};
+        let bestKey = buf[buf.length - 1], bestCnt = 0;
+        for (const k of buf) {
+          counts[k] = (counts[k] || 0) + 1;
+          if (counts[k] >= bestCnt) {
+            bestCnt = counts[k];
+            bestKey = k;
+          }
+        }
+        return bestKey;
+      }
 
       function updateCamPreview(keys) {
         const colors = mode === "3x3" ? COLORS_3X3 : COLORS_PYRA;
         const grid = document.getElementById("camPreviewGrid");
         grid.innerHTML = "";
-        keys.forEach(k => {
+        keys.forEach((k, idx) => {
           const c = document.createElement("div");
           c.className = "cam-preview-cell";
           c.style.background = (colors[k] || colors.F).hex;
           c.style.color = (colors[k] || colors.F).text;
           c.textContent = k;
+          c.onclick = () => {
+            const order = Object.keys(colors);
+            if (lastDetected[idx] === activeBrush) {
+              const nextIdx = (order.indexOf(lastDetected[idx]) + 1) % order.length;
+              lastDetected[idx] = order[nextIdx];
+            } else {
+              lastDetected[idx] = activeBrush;
+            }
+            updateCamPreview(lastDetected);
+          };
           grid.appendChild(c);
         });
       }
@@ -2589,38 +2923,111 @@
       function sampleCameraFrame(timestamp) {
         if (!cameraStream) return;
         const video = document.getElementById("cameraVideo");
-        if (!video.videoWidth || !video.videoHeight) {
+        if (camFrozen || !video.videoWidth || !video.videoHeight) {
           scanLoopId = requestAnimationFrame(sampleCameraFrame);
           return;
         }
-        // Throttle sampling to 10 FPS (100ms) to reduce CPU/ISP power consumption and heat by ~90%
+        // Throttle sampling to ~10 FPS (100ms) to reduce CPU/ISP power consumption and heat
         if (!lastSampleTs || timestamp - lastSampleTs >= 100) {
           lastSampleTs = timestamp;
-          const w = 180, h = 135;
-          sampleCtx.drawImage(video, 0, 0, w, h);
+          const boxEl = document.getElementById("cameraBox");
+          const cellEls = document.querySelectorAll("#camGuideGrid .cam-cell");
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const bw = boxEl.clientWidth, bh = boxEl.clientHeight;
+          if (bw > 0 && bh > 0 && cellEls.length === 9) {
+            const boxRect = boxEl.getBoundingClientRect();
+            // Compute exact object-fit: cover crop & scale mapping
+            const scale = Math.max(bw / vw, bh / vh);
+            const offsetX = (vw * scale - bw) / 2;
+            const offsetY = (vh * scale - bh) / 2;
 
-          const detected = [];
-          const box = 72;
-          const startX = (w - box) / 2;
-          const startY = (h - box) / 2;
-          for (let r = 0; r < 3; r++) {
-            for (let c = 0; c < 3; c++) {
-              const cx = Math.round(startX + (c + 0.5) * (box / 3));
-              const cy = Math.round(startY + (r + 0.5) * (box / 3));
-              const data = sampleCtx.getImageData(cx - 3, cy - 3, 7, 7).data;
-              let sr = 0, sg = 0, sb = 0, n = 0;
-              for (let i = 0; i < data.length; i += 4) {
-                sr += data[i]; sg += data[i+1]; sb += data[i+2]; n++;
-              }
-              const [H, S, V] = rgbToHsv(sr/n, sg/n, sb/n);
-              detected.push(classifyHsv(H, S, V));
+            const detected = [];
+            cellEls.forEach((cellEl, idx) => {
+              const cr = cellEl.getBoundingClientRect();
+              const cx = (cr.left - boxRect.left) + cr.width / 2;
+              const cy = (cr.top - boxRect.top) + cr.height / 2;
+              const vx = (cx + offsetX) / scale;
+              const vy = (cy + offsetY) / scale;
+              const sw = Math.max(8, Math.round((cr.width * 0.44) / scale));
+              const sh = Math.max(8, Math.round((cr.height * 0.44) / scale));
+              const sx = Math.max(0, Math.min(vw - sw, Math.round(vx - sw / 2)));
+              const sy = Math.max(0, Math.min(vh - sh, Math.round(vy - sh / 2)));
+              const [mr, mg, mb] = samplePatchMedianRgb(video, sx, sy, sw, sh);
+              if (idx === 4) lastRawCenterRgb = [mr, mg, mb];
+              const cls = classifyRgbHsv(mr, mg, mb);
+              camVoteBuf[idx].push(cls);
+              if (camVoteBuf[idx].length > 5) camVoteBuf[idx].shift();
+              detected.push(majorityVote(camVoteBuf[idx]));
+            });
+            lastDetected = detected;
+            if (mode === "3x3" && autoMatchFace && COLORS_3X3[detected[4]] && scanFace !== detected[4]) {
+              scanFace = detected[4];
+              renderScanFaces();
             }
+            updateCamPreview(detected);
           }
-          lastDetected = detected;
-          updateCamPreview(detected);
         }
         scanLoopId = requestAnimationFrame(sampleCameraFrame);
       }
+
+      function focusFace3D(f) {
+        const viewMap = {
+          F: [-0.28, 0.28],
+          R: [-1.32, 0.28],
+          L: [1.32, 0.28],
+          B: [Math.PI - 0.28, 0.28],
+          U: [-0.2, 1.12],
+          D: [-0.2, -1.12]
+        };
+        if (viewMap[f]) {
+          yaw = viewMap[f][0];
+          pitch = viewMap[f][1];
+        }
+      }
+
+      document.getElementById("autoMatchFaceBtn").onclick = () => {
+        autoMatchFace = !autoMatchFace;
+        const btn = document.getElementById("autoMatchFaceBtn");
+        btn.classList.toggle("active", autoMatchFace);
+        btn.textContent = autoMatchFace ? "Tự nhận mặt: BẬT" : "Tự nhận mặt: TẮT";
+        showToast(autoMatchFace ? "Tự động chọn mặt theo viên tâm" : "Đã chuyển chọn mặt thủ công", "");
+      };
+
+      document.getElementById("wbCalibBtn").onclick = () => {
+        if (!lastRawCenterRgb) {
+          showToast("Hãy bật camera và đưa mặt Trắng vào ô giữa trước!", "warn");
+          return;
+        }
+        const [r, g, b] = lastRawCenterRgb;
+        const avg = (r + g + b) / 3 || 1;
+        wbGain = [
+          Math.max(0.65, Math.min(1.45, avg / Math.max(r, 10))),
+          Math.max(0.65, Math.min(1.45, avg / Math.max(g, 10))),
+          Math.max(0.65, Math.min(1.45, avg / Math.max(b, 10)))
+        ];
+        camVoteBuf.forEach(bArr => { bArr.length = 0; });
+        showToast("Đã cân bằng trắng theo ánh sáng hiện tại!", "ok");
+      };
+
+      document.getElementById("freezeCamBtn").onclick = () => {
+        if (!cameraStream) return;
+        camFrozen = !camFrozen;
+        const btn = document.getElementById("freezeCamBtn");
+        const video = document.getElementById("cameraVideo");
+        if (camFrozen) {
+          try { video.pause(); } catch (_) {}
+          btn.textContent = "Quét tiếp";
+          btn.classList.add("btn-primary");
+          document.getElementById("camStatus").className = "status warn";
+          document.getElementById("camStatus").innerHTML = "Đã <b>khóa khung hình</b>! Bạn có thể chạm ô xem trước để sửa tay (nếu cần) rồi bấm <b>Áp dụng mặt</b>.";
+        } else {
+          try { video.play(); } catch (_) {}
+          btn.textContent = "Chụp giữ";
+          btn.classList.remove("btn-primary");
+          document.getElementById("camStatus").className = "status ok";
+          document.getElementById("camStatus").innerHTML = "Đang quét trực tiếp...";
+        }
+      };
 
       document.getElementById("startCamBtn").onclick = async () => {
         const status = document.getElementById("camStatus");
@@ -2635,11 +3042,15 @@
             video: { facingMode: { ideal: "environment" } },
             audio: false
           });
-          document.getElementById("cameraVideo").srcObject = cameraStream;
+          camFrozen = false;
+          camVoteBuf = Array.from({ length: 9 }, () => []);
+          const video = document.getElementById("cameraVideo");
+          video.srcObject = cameraStream;
           document.getElementById("startCamBtn").textContent = "Tắt camera";
+          document.getElementById("freezeCamBtn").disabled = false;
           document.getElementById("applyScanBtn").disabled = false;
           status.className = "status ok";
-          status.innerHTML = "Camera sau đã bật! Canh đều 9 ô Rubik vào khung ngắm rồi bấm <b>Áp dụng mặt này</b>.";
+          status.innerHTML = "Camera sau đã bật! Canh 9 ô vào khung ngắm, bấm <b>Chụp giữ</b> rồi <b>Áp dụng mặt</b>.";
           sampleCameraFrame();
         } catch (err) {
           status.className = "status err";
@@ -2649,20 +3060,42 @@
 
       document.getElementById("applyScanBtn").onclick = () => {
         if (lastDetected.length !== 9) return;
+        let targetFace = scanFace;
         if (mode === "3x3") {
+          const detectedCenter = lastDetected[4];
+          if (detectedCenter !== scanFace && autoMatchFace && COLORS_3X3[detectedCenter]) {
+            targetFace = detectedCenter;
+            scanFace = targetFace;
+          }
           for (let i = 0; i < 9; i++) {
-            if (i === 4) continue; // keep center locked
-            cubeState[scanFace][i] = lastDetected[i];
+            cubeState[targetFace][i] = lastDetected[i];
           }
           cubeScrambleHistory = [];
+          focusFace3D(targetFace);
         } else {
-          pyraState[scanFace] = [...lastDetected];
+          pyraState[targetFace] = [...lastDetected];
           pyraScrambleHistory = [];
         }
+        scannedFaces.add(mode + ":" + targetFace);
+        if (camFrozen && cameraStream) {
+          camFrozen = false;
+          try { document.getElementById("cameraVideo").play(); } catch (_) {}
+          const fBtn = document.getElementById("freezeCamBtn");
+          if (fBtn) { fBtn.textContent = "Chụp giữ"; fBtn.classList.remove("btn-primary"); }
+        }
         stopPlayback();
+        solutionMoves = [];
+        solutionStep = 0;
         renderAll();
+        const doneCount = (mode === "3x3" ? ["U","R","F","D","L","B"] : ["F","L","R","D"])
+          .filter(f => scannedFaces.has(mode + ":" + f)).length;
+        const totalFaces = mode === "3x3" ? 6 : 4;
+        const msg = `Đã lưu mặt <b>${targetFace}</b> (${doneCount}/${totalFaces} mặt).`;
         document.getElementById("camStatus").className = "status ok";
-        document.getElementById("camStatus").innerHTML = `Đã cập nhật mặt <b>${scanFace}</b> từ camera HSV!`;
+        document.getElementById("camStatus").innerHTML = msg + (mode === "3x3" && lastDetected[4] !== targetFace
+          ? ` <span style="color:#fde68a">(Lưu ý: ô tâm nhìn thấy ${lastDetected[4]}, đang áp vào mặt ${targetFace}.)</span>`
+          : "");
+        showToast(`Đã áp dụng mặt ${targetFace} (${doneCount}/${totalFaces})`, "ok");
       };
 
       // ---------- SPEEDCUBE TIMER & MODERN ALGORITHMS ----------
@@ -3100,7 +3533,7 @@
       });
 
       // Init
-      updateCamPreview(Array(9).fill("F"));
+      updateCamPreview(lastDetected);
       generateWcaScramble();
       renderTimerStatsAndHistory();
       renderAlgorithms();
@@ -3109,5 +3542,6 @@
       resizeCanvas();
     })();
   </script>
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
 </body>
 </html>
