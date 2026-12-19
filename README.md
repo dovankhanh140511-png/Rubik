@@ -1,13 +1,21 @@
-# Rubik Solver Pro — Android APK (Capacitor + GitHub Actions)
+# Rubik Solver Pro — Web (PC & Mobile) + Android APK
 
-Ứng dụng giải **Rubik 3×3×3** và **Pyraminx** chạy hoàn toàn ngoại tuyến (`www/index.html`) kèm cấu hình **Capacitor** và workflow **GitHub Actions** tự động build `.apk`, tự tạo **Git tag** và xuất **link tải trực tiếp** qua GitHub Releases.
+Ứng dụng giải **Rubik 3×3×3** (thuật toán **Kociemba 2-Phase ≤ 22 bước**) và **Pyraminx** chạy hoàn toàn ngoại tuyến từ thư mục `www/` (`index.html` + `kociemba.js`), tối ưu cho **trình duyệt PC** (bố cục 2 cột, cuộn zoom 3D, hover chuột, phím tắt `Space` / `←` `→`), **trình duyệt Mobile** và đóng gói **Android APK** qua Capacitor + GitHub Actions.
 
-## Cấu trúc thư mục cần đưa lên GitHub
+## Chạy bản Web (PC & Mobile)
+
+Thư mục `www/` là web tĩnh 100%, không cần bước build phức tạp:
+- **Cloudflare Pages / Vercel / Netlify:** Trỏ Build output directory (hoặc Publish directory) về `www`, Build command để trống.
+- **GitHub Pages:** Deploy trực tiếp thư mục `www/` (nên dùng HTTPS để mở Camera / Webcam quét HSV).
+- **Chạy thử trên máy tính:** `npx serve www` hoặc `python3 -m http.server 8080 -d www` rồi mở `http://localhost:8080`.
+
+## Cấu trúc thư mục
 
 ```text
 your-repo/
 ├── www/
-│   └── index.html                  # Ứng dụng Rubik 3x3 & Pyraminx ngoại tuyến
+│   ├── index.html                  # Giao diện Web PC/Mobile & WebView Android
+│   └── kociemba.js                 # Bộ giải Rubik 3x3 ngoại tuyến <= 22 bước
 ├── capacitor.config.json           # Cấu hình Capacitor (com.khanhhung.rubiksolver)
 ├── package.json                    # Dependencies @capacitor/core, cli, android
 └── .github/

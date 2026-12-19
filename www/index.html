@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>Rubik Solver Pro</title>
   <style>
@@ -151,6 +151,31 @@
     .panel { display: none; flex-direction: column; gap: 10px; }
     .panel.active { display: flex; }
 
+    .pc-left-col, .pc-right-col { display: contents; }
+
+    .pc-shortcuts-hint {
+      display: none;
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      border-radius: 12px;
+      padding: 8px 11px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .pc-shortcuts-hint kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
     .card {
       background: rgba(30, 41, 59, 0.88);
       border: 1px solid rgba(71, 85, 105, 0.55);
@@ -243,6 +268,35 @@
       border-color: #f59e0b;
       background: rgba(245, 158, 11, 0.25);
       color: #fde68a;
+    }
+
+    .canvas-twist-badge {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(120, 53, 15, 0.92);
+      border: 1.5px solid #f59e0b;
+      color: #fef3c7;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+      animation: twistBadgePulse 1.15s ease-in-out infinite;
+    }
+    .canvas-twist-badge.show {
+      display: inline-flex;
+    }
+    @keyframes twistBadgePulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(245, 158, 11, 0.35); border-color: #f59e0b; }
+      50% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.85); border-color: #fde68a; }
     }
 
     .palette-row {
@@ -469,6 +523,16 @@
       justify-content: center;
       font-size: 16px;
       color: rgba(15, 23, 42, 0.65);
+    }
+    .sticker-2d.twist-warn {
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.55), 0 0 12px rgba(251, 191, 36, 0.9);
+      animation: twistTilePulse 0.95s ease-in-out infinite;
+      z-index: 2;
+    }
+    @keyframes twistTilePulse {
+      0%, 100% { transform: scale(1); border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45); }
+      50% { transform: scale(1.1); border-color: #fde047; box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.75), 0 0 14px rgba(245, 158, 11, 0.95); }
     }
     .net-spacer { width: 82px; height: 82px; }
 
@@ -708,7 +772,7 @@
     }
 
     .history-list {
-      max-height: 170px;
+      max-height: 230px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -720,7 +784,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: 10px;
       background: rgba(15, 23, 42, 0.65);
       border: 1px solid rgba(51, 65, 85, 0.7);
@@ -731,6 +795,49 @@
       font-weight: 800;
       font-size: 14px;
       color: #f8fafc;
+    }
+    .history-seq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .history-meta {
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.35;
+    }
+    .history-moves {
+      margin-top: 3px;
+      font-size: 10px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .solve-log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .solve-log-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
     }
     .mini-btn {
       border: 1px solid var(--border);
@@ -822,6 +929,102 @@
       .swatch { width: 35px; height: 35px; }
       .stats-row { grid-template-columns: repeat(3, 1fr); }
     }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pc-shortcuts-hint { display: block; }
+      .btn:hover:not(:disabled),
+      .canvas-pill:hover,
+      .mini-btn:hover,
+      .tab-btn:hover,
+      .alg-chip:hover,
+      .face-pill:hover {
+        filter: brightness(1.12);
+        border-color: rgba(148, 163, 184, 0.75);
+      }
+      .history-list::-webkit-scrollbar,
+      .moves-strip::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+      }
+      .history-list::-webkit-scrollbar-thumb,
+      .moves-strip::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.5);
+        border-radius: 999px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      header {
+        padding: 10px 24px;
+      }
+      .tabs {
+        max-width: 1240px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 10px 20px 2px;
+        gap: 10px;
+      }
+      .tab-btn {
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+      main {
+        max-width: 1240px;
+        padding: 8px 20px 28px;
+      }
+      #tab3d.active {
+        display: grid;
+        grid-template-columns: minmax(430px, 1.08fr) minmax(380px, 0.92fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .pc-left-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: sticky;
+        top: calc(var(--header-h, 58px) + 12px);
+      }
+      .pc-right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .stage-sticky {
+        position: static;
+      }
+      .canvas-wrap {
+        height: clamp(410px, 64vh, 560px);
+      }
+      .pc-shortcuts-hint {
+        display: block;
+      }
+      #tab2d, #tabCam, #tabTimer {
+        max-width: 920px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .sticker-2d {
+        width: 28px;
+        height: 28px;
+      }
+      .net-spacer {
+        width: 94px;
+        height: 94px;
+      }
+      .pyra-net {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .alg-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .history-moves {
+        max-width: 360px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -854,65 +1057,85 @@
   <main>
     <!-- TAB 1: 3D & SOLVE -->
     <section class="panel active" id="tab3d">
-      <div class="card stage-sticky" id="stageCard">
-        <div class="canvas-wrap">
-          <canvas id="puzzleCanvas"></canvas>
-          <div class="canvas-badge" id="canvasBadge">Chế độ 3×3×3</div>
-          <div class="canvas-tools">
-            <button class="canvas-pill" id="lockOrbitBtn" type="button">🔓 Tự do xoay/tô</button>
-            <button class="canvas-pill" id="resetViewBtn" type="button">⟲ Góc nhìn</button>
-          </div>
-          <div class="canvas-hint" id="canvasHint">Vuốt để xoay 3D • Chạm ô để tô màu</div>
-        </div>
-      </div>
-
-      <div class="card" id="solutionCard" style="display:none; padding:10px 12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-          <strong style="font-size:14px;">Các bước giải (<span id="stepCounter">0/0</span>)</strong>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="font-size:11px; color:var(--accent);" id="algoLabel">Ngoại tuyến</span>
-            <button class="mini-btn" id="closeSolutionBtn" type="button">Ẩn</button>
+      <div class="pc-left-col">
+        <div class="card stage-sticky" id="stageCard">
+          <div class="canvas-wrap">
+            <canvas id="puzzleCanvas"></canvas>
+            <div class="canvas-badge" id="canvasBadge">Chế độ 3×3×3</div>
+            <div class="canvas-tools">
+              <button class="canvas-pill" id="lockOrbitBtn" type="button">🔓 Tự do xoay/tô</button>
+              <button class="canvas-pill" id="zoomResetBtn" type="button" style="display:none;" title="Đặt lại thu phóng (100%)">100%</button>
+              <button class="canvas-pill" id="resetViewBtn" type="button">⟲ Góc nhìn</button>
+            </div>
+            <div class="canvas-twist-badge" id="canvasTwistBadge" role="status" aria-live="polite"></div>
+            <div class="canvas-hint" id="canvasHint">Vuốt để xoay 3D • Chạm ô để tô màu</div>
           </div>
         </div>
-        <div class="moves-strip" id="movesStrip"></div>
-        <div class="move-desc" id="moveDesc">Bấm "Tiến" hoặc "Tự chạy" để bắt đầu xoay theo hướng dẫn.</div>
-        <div class="playback-row">
-          <button class="btn" id="prevStepBtn" type="button">◀ Lùi</button>
-          <button class="btn btn-success" id="playPauseBtn" type="button">▶ Tự chạy</button>
-          <button class="btn" id="nextStepBtn" type="button">Tiến ▶</button>
-        </div>
-        <div class="speed-row" style="margin-top:8px;">
-          <span style="white-space:nowrap;">Tốc độ</span>
-          <input type="range" id="speedSlider" min="150" max="1500" step="50" value="1050" />
-          <strong id="speedLabel" style="color:var(--accent); font-size:11px; white-space:nowrap;">550 ms</strong>
+        <div class="pc-shortcuts-hint" id="pc3dHint">
+          <b>Thao tác PC:</b> Kéo chuột để xoay • Cuộn để phóng to/thu nhỏ • Rê &amp; click ô để tô màu • <kbd>←</kbd> <kbd>→</kbd> chuyển bước • <kbd>Space</kbd> / <kbd>P</kbd> tự chạy
         </div>
       </div>
 
-      <div class="card" id="controlsCard">
-        <div class="btn-row">
-          <button class="btn" id="scrambleBtn" type="button">Trộn</button>
-          <button class="btn btn-danger" id="resetBtn" type="button">Đặt lại</button>
-          <button class="btn btn-primary" id="solveBtn" type="button">Giải ngay</button>
+      <div class="pc-right-col">
+        <div class="card" id="solutionCard" style="display:none; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:14px;">Các bước giải (<span id="stepCounter">0/0</span>)</strong>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:11px; color:var(--accent);" id="algoLabel">Ngoại tuyến</span>
+              <button class="mini-btn" id="closeSolutionBtn" type="button">Ẩn</button>
+            </div>
+          </div>
+          <div class="moves-strip" id="movesStrip"></div>
+          <div class="move-desc" id="moveDesc">Bấm "Tiến" hoặc "Tự chạy" để bắt đầu xoay theo hướng dẫn.</div>
+          <div class="playback-row">
+            <button class="btn" id="prevStepBtn" type="button">◀ Lùi</button>
+            <button class="btn btn-success" id="playPauseBtn" type="button">▶ Tự chạy</button>
+            <button class="btn" id="nextStepBtn" type="button">Tiến ▶</button>
+          </div>
+          <div class="speed-row" style="margin-top:8px;">
+            <span style="white-space:nowrap;">Tốc độ</span>
+            <input type="range" id="speedSlider" min="150" max="1500" step="50" value="1050" />
+            <strong id="speedLabel" style="color:var(--accent); font-size:11px; white-space:nowrap;">550 ms</strong>
+          </div>
         </div>
 
-        <div class="palette-row" style="margin-top:12px;">
-          <span class="palette-label">Cọ sửa màu:</span>
-          <div class="swatches" id="palette3d"></div>
+        <div class="card" id="controlsCard">
+          <div class="btn-row">
+            <button class="btn" id="scrambleBtn" type="button">Trộn</button>
+            <button class="btn btn-danger" id="resetBtn" type="button">Đặt lại</button>
+            <button class="btn btn-primary" id="solveBtn" type="button">Giải ngay</button>
+          </div>
+
+          <div class="palette-row" style="margin-top:12px;">
+            <span class="palette-label">Cọ sửa màu:</span>
+            <div class="swatches" id="palette3d"></div>
+          </div>
+
+          <div style="display:flex; gap:6px; margin-top:12px;">
+            <input
+              type="text"
+              id="customScrambleInput"
+              placeholder="Nhập công thức trộn (VD: R U2 F' L D' B2 ...)"
+              style="flex:1; min-width:0; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:var(--text); padding:9px 11px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;"
+            />
+            <button class="btn" id="applyScrambleBtn" type="button" style="padding:8px 12px; flex:0 0 auto;">Áp dụng</button>
+          </div>
         </div>
 
-        <div style="display:flex; gap:6px; margin-top:12px;">
-          <input
-            type="text"
-            id="customScrambleInput"
-            placeholder="Nhập công thức trộn (VD: R U2 F' L D' B2 ...)"
-            style="flex:1; min-width:0; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:var(--text); padding:9px 11px; font-size:12px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace;"
-          />
-          <button class="btn" id="applyScrambleBtn" type="button" style="padding:8px 12px; flex:0 0 auto;">Áp dụng</button>
+        <div class="status" id="statusBox">
+          Khối đang ở trạng thái đã giải. Bấm <b>Trộn</b> để thử giải nhanh, hoặc tô màu / quét camera HSV để nhập khối của bạn.
         </div>
-      </div>
 
-      <div class="status" id="statusBox">
-        Khối đang ở trạng thái đã giải. Bấm <b>Trộn</b> để thử giải nhanh, hoặc tô màu / quét camera HSV để nhập khối của bạn.
+        <div class="card" id="solveLogCard">
+          <div class="solve-log-header">
+            <strong style="font-size:13px;">Lịch sử giải máy (<span id="solveLogCount">0</span> lần)</strong>
+            <div class="solve-log-actions">
+              <button class="mini-btn" id="toggleSolveLogBtn" type="button">Thu gọn</button>
+              <button class="mini-btn del" id="clearSolveLogBtn" type="button">Xóa hết</button>
+            </div>
+          </div>
+          <div class="history-list" id="solveLogList"></div>
+        </div>
       </div>
     </section>
 
@@ -993,6 +1216,9 @@
           <button class="btn btn-primary" id="timerToggleBtn" type="button">Bắt đầu</button>
           <button class="btn" id="timerResetBtn" type="button">Đặt lại</button>
         </div>
+        <div class="pc-shortcuts-hint" style="margin-top:8px;">
+          <b>Phím tắt PC:</b> Giữ <kbd>Space</kbd> 0.35s đến khi xanh lá rồi thả để chạy • Nhấn phím bất kỳ để dừng
+        </div>
 
         <div class="stats-row">
           <div class="stat-box"><small>PB</small><strong id="statPb">--</strong></div>
@@ -1023,6 +1249,7 @@
     </section>
   </main>
 
+  <script src="kociemba.js"></script>
   <script>
     (() => {
       // ---------- COLORS (WCA Standard) ----------
@@ -1121,6 +1348,12 @@
       let animState = null; // { move, startTime, duration, onComplete, mode }
       let animRafId = null;
 
+      // Corner-twist highlight state (non-destructive warning, never alters cube colors)
+      let highlightedCorner = null; // { cornerName, twistMod, exactSingle, stickers: [{face, idx}] }
+      let twistPulseRafId = null;
+      let twistPulseLastDraw = 0;
+      let solvingBusy = false;
+
       // Camera state
       let cameraStream = null;
       let scanLoopId = null;
@@ -1132,9 +1365,11 @@
       let camVoteBuf = Array.from({ length: 9 }, () => []);
       let scannedFaces = new Set();
 
-      // 3D Orbit & Paint state
+      // 3D Orbit, Zoom & Paint state
       let yaw = -0.68;
       let pitch = 0.52;
+      let viewZoom = 1;
+      let hoverSticker = null; // { face, idx } | null
       let hitPolygons = []; // { pts, face, idx, cx, cy }
       let pointerDown = false;
       let pointerStart = { x: 0, y: 0 };
@@ -1684,9 +1919,114 @@
         return cur;
       }
 
-      function solve3x3Offline(origState) {
+      const CORNER_NAME_VI = {
+        URF: "Trên - Phải - Trước (URF)",
+        UFL: "Trên - Trước - Trái (UFL)",
+        ULB: "Trên - Trái - Sau (ULB)",
+        UBR: "Trên - Sau - Phải (UBR)",
+        DFR: "Đáy - Trước - Phải (DFR)",
+        DLF: "Đáy - Trái - Trước (DLF)",
+        DBL: "Đáy - Sau - Trái (DBL)",
+        DRB: "Đáy - Phải - Sau (DRB)"
+      };
+
+      const CORNER_VIEW_VEC = {
+        URF: [1, 1, 1],
+        UFL: [-1, 1, 1],
+        ULB: [-1, 1, -1],
+        UBR: [1, 1, -1],
+        DFR: [1, -1, 1],
+        DLF: [-1, -1, 1],
+        DBL: [-1, -1, -1],
+        DRB: [1, -1, -1]
+      };
+
+      function isTab3dActive() {
+        const p = document.getElementById("tab3d");
+        return !!(p && p.classList.contains("active"));
+      }
+
+      function stopTwistPulse() {
+        if (twistPulseRafId) {
+          cancelAnimationFrame(twistPulseRafId);
+          twistPulseRafId = null;
+        }
+      }
+
+      function startTwistPulse() {
+        stopTwistPulse();
+        if (!highlightedCorner || document.hidden || !isTab3dActive()) return;
+        const tick = (now) => {
+          if (!highlightedCorner || document.hidden || !isTab3dActive()) {
+            twistPulseRafId = null;
+            return;
+          }
+          if (!animState && now - twistPulseLastDraw >= 45) {
+            twistPulseLastDraw = now;
+            render3D();
+          }
+          twistPulseRafId = requestAnimationFrame(tick);
+        };
+        twistPulseRafId = requestAnimationFrame(tick);
+      }
+
+      function updateTwistBadge() {
+        const badge = document.getElementById("canvasTwistBadge");
+        if (!badge) return;
+        if (!highlightedCorner || mode !== "3x3") {
+          badge.classList.remove("show");
+          badge.textContent = "";
+          return;
+        }
+        const shortDir = highlightedCorner.twistMod === 1 ? "ngược chiều 120°" : "cùng chiều 120°";
+        badge.textContent = `⚠ Góc lật: ${highlightedCorner.cornerName} — vặn ${shortDir}`;
+        badge.classList.add("show");
+      }
+
+      function clearTwistHighlight() {
+        highlightedCorner = null;
+        stopTwistPulse();
+        updateTwistBadge();
+      }
+
+      function focusCorner3D(cornerName) {
+        const vec = CORNER_VIEW_VEC[cornerName] || CORNER_VIEW_VEC.DFR;
+        const [sx, sy, sz] = vec;
+        yaw = -Math.atan2(sx, sz);
+        pitch = Math.atan2(sy, Math.hypot(sx, sz));
+      }
+
+      function isHighlightedSticker(face, idx) {
+        if (!highlightedCorner || mode !== "3x3") return false;
+        return highlightedCorner.stickers.some(st => st.face === face && st.idx === idx);
+      }
+
+      function buildCornerTwistResult(info) {
+        const dirText = info.twistMod === 1
+          ? "ngược chiều kim đồng hồ 120°"
+          : "cùng chiều kim đồng hồ 120°";
+        const cornerName = info.cornerName || "DFR";
+        const cornerVi = CORNER_NAME_VI[cornerName] || cornerName;
+        const stickers = info.stickers || [
+          { face: "D", idx: 2 },
+          { face: "F", idx: 8 },
+          { face: "R", idx: 6 }
+        ];
+        const scopeNote = info.exactSingle
+          ? `Xác định chính xác 1 viên góc <b>${cornerVi}</b> đang bị lật.`
+          : `Phát hiện tổng độ xoắn góc lệch (${info.twistMod}/3) — đã tô sáng góc tham chiếu <b>${cornerVi}</b> để bạn vặn cân lại.`;
+        return {
+          moves: [],
+          algo: "Phát hiện lật góc",
+          warning: true,
+          cornerTwist: { cornerName, twistMod: info.twistMod, exactSingle: !!info.exactSingle, stickers },
+          info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý!</b> ${scopeNote} Máy <b>không tự động sửa màu</b>. Hãy dùng tay vặn nhẹ góc <b>${cornerName}</b> <b>${dirText}</b> trực tiếp trên khối Rubik thật (hoặc kiểm tra lại màu vừa quét), sau đó bấm <b>Giải ngay</b>!`
+        };
+      }
+
+      function precheck3x3State(origState) {
         if (isGoal3x3(origState)) {
-          return { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái 6 mặt đồng màu!" };
+          return { done: { moves: [], algo: "Đã giải", info: "Khối đã ở trạng thái 6 mặt đồng màu!" } };
         }
         const rawCounts = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 };
         for (const f of ["U","R","F","D","L","B"]) {
@@ -1698,45 +2038,54 @@
         }
         if (badCounts.length) {
           return {
-            error: `Bạn đang tô tự do (${badCounts.join(", ")}). Khối vẫn giữ nguyên màu tự tô, nhưng để máy <b>Giải ngay</b> thành 6 mặt đồng màu thì mỗi màu cần đúng 9 ô!`
+            done: {
+              error: `Bạn đang tô tự do (${badCounts.join(", ")}). Khối vẫn giữ nguyên màu tự tô, nhưng để máy <b>Giải ngay</b> thành 6 mặt đồng màu thì mỗi màu cần đúng 9 ô!`
+            }
           };
         }
         const centers = ["U","R","F","D","L","B"].map(f => origState[f][4]);
         if (new Set(centers).size !== 6) {
           return {
-            error: "6 ô tâm giữa các mặt cần là 6 màu khác nhau để thuật toán biết mỗi mặt giải về màu nào!"
+            done: {
+              error: "6 ô tâm giữa các mặt cần là 6 màu khác nhau để thuật toán biết mỗi mặt giải về màu nào!"
+            }
           };
         }
 
         const isCanonicalCenters = ["U","R","F","D","L","B"].every(f => origState[f][4] === f);
         const s = isCanonicalCenters ? origState : remap3x3ToCanonical(origState);
 
-        const err = validate3x3(s);
-        if (err) {
-          if (typeof err === "object" && err.cornerTwist) {
-            const dirText = err.twistMod === 1
-              ? "ngược chiều kim đồng hồ 120°"
-              : "cùng chiều kim đồng hồ 120°";
-            return {
-              moves: [],
-              algo: "Phát hiện lật góc",
-              warning: true,
-              info: `⚠️ <b>Phát hiện lỗi LẬT GÓC vật lý tại viên góc DFR (Đáy - Trước - Phải)!</b> Viên góc này đang bị lật chiều vật lý. Máy <b>không tự động đổi màu</b>. Hãy dùng tay vặn nhẹ góc DFR <b>${dirText}</b> trực tiếp trên khối Rubik của bạn cho đúng hướng, sau đó bấm <b>Giải ngay</b>!`
-            };
+        if (window.RubikKociemba && typeof window.RubikKociemba.validate === "function") {
+          const kv = window.RubikKociemba.validate(s);
+          if (kv && kv.cornerTwist) return { done: buildCornerTwistResult(kv) };
+          if (kv && kv.error) return { done: { error: kv.error } };
+        } else {
+          const err = validate3x3(s);
+          if (err) {
+            if (typeof err === "object" && err.cornerTwist) {
+              return { done: buildCornerTwistResult(err) };
+            }
+            return { done: { error: err } };
           }
-          return { error: err };
         }
+        return { canonical: s };
+      }
 
-        // 1) Fast exact inverse of scramble history if present & matches current state
-        if (cubeScrambleHistory.length > 0) {
+      function solve3x3Offline(origState) {
+        const pre = precheck3x3State(origState);
+        if (pre.done) return pre.done;
+        const s = pre.canonical;
+
+        // 1) Fast exact inverse of scramble history if present & matches current state (<=18 moves)
+        if (cubeScrambleHistory.length > 0 && cubeScrambleHistory.length <= 18) {
           let test = createSolved3x3();
           for (const m of cubeScrambleHistory) test = applyMove3x3(test, m);
           if (stateKey3x3(test) === stateKey3x3(s)) {
-            const inv = cubeScrambleHistory.slice().reverse().map(invertMove);
+            const inv = optimizeMoves3x3(cubeScrambleHistory.slice().reverse().map(invertMove));
             return {
-              moves: optimizeMoves3x3(inv),
-              algo: "Tối ưu ngoại tuyến",
-              info: "Đã giải tối ưu ngoại tuyến!"
+              moves: inv,
+              algo: "Nghịch đảo trộn",
+              info: "Đã giải nhanh từ lịch sử trộn!"
             };
           }
         }
@@ -1758,7 +2107,7 @@
             const ns = applyMove3x3(cur.state, m);
             const k = stateKey3x3(ns);
             if (k === solvedKey) {
-              return { moves: optimizeMoves3x3([...cur.path, m]), algo: "BFS ngắn hạn", info: "Đã tìm thấy lời giải ngắn tối ưu!" };
+              return { moves: optimizeMoves3x3([...cur.path, m]), algo: "BFS ngắn hạn", info: "Đã tìm thấy lời giải cực ngắn!" };
             }
             if (!visited.has(k)) {
               visited.add(k);
@@ -1767,7 +2116,42 @@
           }
         }
 
-        // 3) Full CFOP / Layer-by-Layer offline solver for ANY valid deep state (>4 moves!)
+        // 3) Kociemba Two-Phase offline solver (<=22 moves!)
+        if (window.RubikKociemba && typeof window.RubikKociemba.solve === "function") {
+          const kRes = window.RubikKociemba.solve(s, applyBaseMove3x3, {
+            targetLen: 21,
+            hardStopLen: 22,
+            maxTimeMs: 2600
+          });
+          if (kRes && kRes.cornerTwist) return buildCornerTwistResult(kRes);
+          if (kRes && kRes.moves && kRes.moves.length >= 0) {
+            let verify = clone3x3(s);
+            for (const mv of kRes.moves) verify = applyMove3x3(verify, mv);
+            if (isGoal3x3(verify)) {
+              const msTxt = typeof kRes.solveMs === "number" ? ` (${kRes.solveMs} ms)` : "";
+              return {
+                moves: kRes.moves,
+                algo: "Kociemba (2-Phase)",
+                solveMs: kRes.solveMs,
+                info: `Đã tìm thấy lời giải <b>Kociemba</b> siêu ngắn ngoại tuyến${msTxt}!`
+              };
+            }
+          }
+          if (kRes && kRes.error) {
+            // Fall through to CFOP fallback only if Kociemba timed out
+            const fb = solve3x3Full(s);
+            if (fb.solved) {
+              return {
+                moves: optimizeMoves3x3(fb.moves),
+                algo: "CFOP dự phòng",
+                info: "Đã giải bằng thuật toán dự phòng ngoại tuyến!"
+              };
+            }
+            return { error: kRes.error };
+          }
+        }
+
+        // 4) Safety fallback if kociemba.js failed to load
         const full = solve3x3Full(s);
         if (full.solved) {
           return {
@@ -1940,14 +2324,14 @@
         return `rgb(${r},${g},${b})`;
       }
 
-      function drawRoundedPoly(pts, fill, stroke) {
+      function drawRoundedPoly(pts, fill, stroke, lineWidth = 2) {
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
         ctx.closePath();
         ctx.fillStyle = fill;
         ctx.fill();
-        ctx.lineWidth = 2;
+        ctx.lineWidth = lineWidth;
         ctx.strokeStyle = stroke;
         ctx.lineJoin = "round";
         ctx.stroke();
@@ -2033,17 +2417,26 @@
               const depth = rPts.reduce((a, p) => a + p[2], 0) / 4;
               const idx = r * 3 + c;
               const colorKey = cubeState[fd.f][idx];
-              const isTwistSticker = animTwist && (
+              const isTwistSticker = (animTwist && (
                 (fd.f === "D" && idx === 2) ||
                 (fd.f === "F" && idx === 8) ||
                 (fd.f === "R" && idx === 6)
-              );
+              )) || isHighlightedSticker(fd.f, idx);
+              const pulse = isTwistSticker ? (0.5 + 0.5 * Math.sin(performance.now() * 0.0085)) : 0;
+              const isHover = !animState && !isTwistSticker && hoverSticker && hoverSticker.face === fd.f && hoverSticker.idx === idx;
               const light = 0.78 + 0.25 * Math.max(0, rn[2] * 0.7 + rn[1] * 0.45);
               polys.push({
                 rPts, depth, face: fd.f, idx,
                 isCenter: idx === 4,
-                fill: shadeHex(COLORS_3X3[colorKey].hex, isTwistSticker ? Math.min(1.25, light + 0.18) : light),
-                stroke: isTwistSticker ? "#f59e0b" : (turning ? "#38bdf8" : "#0f172a")
+                isTwist: isTwistSticker,
+                fill: shadeHex(
+                  COLORS_3X3[colorKey].hex,
+                  isTwistSticker ? Math.min(1.28, light + 0.08 + 0.2 * pulse) : (isHover ? Math.min(1.22, light + 0.14) : light)
+                ),
+                stroke: isTwistSticker
+                  ? (pulse > 0.5 ? "#fde047" : "#f59e0b")
+                  : (turning ? "#38bdf8" : (isHover ? "#f8fafc" : "#0f172a")),
+                lineWidth: isTwistSticker ? (3.2 + 2.2 * pulse) : (isHover ? 2.9 : 2)
               });
             }
           }
@@ -2148,14 +2541,28 @@
             const light = 0.78 + 0.25 * Math.max(0, (nz/nLen)*0.75 + (ny/nLen)*0.35);
             const depth = (rPts[0][2] + rPts[1][2] + rPts[2][2]) / 3;
             const cKey = pyraState[fd.f][ts.idx];
+            const isHover = !animState && hoverSticker && hoverSticker.face === fd.f && hoverSticker.idx === ts.idx;
             polys.push({
               rPts, depth, face: fd.f, idx: ts.idx,
-              fill: shadeHex(COLORS_PYRA[cKey].hex, light),
-              stroke: turning ? "#38bdf8" : "#0f172a"
+              fill: shadeHex(COLORS_PYRA[cKey].hex, isHover ? Math.min(1.22, light + 0.14) : light),
+              stroke: turning ? "#38bdf8" : (isHover ? "#f8fafc" : "#0f172a"),
+              lineWidth: isHover ? 2.9 : 2
             });
           }
         }
         return polys;
+      }
+
+      function updateZoomBadge() {
+        const btn = document.getElementById("zoomResetBtn");
+        if (!btn) return;
+        const pct = Math.round(viewZoom * 100);
+        if (Math.abs(pct - 100) <= 2) {
+          btn.style.display = "none";
+        } else {
+          btn.style.display = "inline-flex";
+          btn.textContent = `${pct}%`;
+        }
       }
 
       function render3D() {
@@ -2166,7 +2573,7 @@
 
         const cx = w / 2;
         const cy = h / 2 - 4;
-        const scale = Math.min(w, h) * 0.285;
+        const scale = Math.min(w, h) * 0.285 * viewZoom;
 
         const polys = mode === "3x3" ? build3x3Polys() : buildPyraPolys();
         polys.sort((a, b) => a.depth - b.depth);
@@ -2174,7 +2581,7 @@
         hitPolygons = [];
         for (const p of polys) {
           const pts2 = p.rPts.map(rp => project(rp, cx, cy, scale));
-          drawRoundedPoly(pts2, p.fill, p.stroke);
+          drawRoundedPoly(pts2, p.fill, p.stroke, p.lineWidth || 2);
           const polyCx = pts2.reduce((acc, pt) => acc + pt[0], 0) / pts2.length;
           const polyCy = pts2.reduce((acc, pt) => acc + pt[1], 0) / pts2.length;
           hitPolygons.push({ pts: pts2, face: p.face, idx: p.idx, cx: polyCx, cy: polyCy });
@@ -2223,10 +2630,30 @@
       });
 
       canvas.addEventListener("pointermove", e => {
-        if (!pointerDown || paintLockMode) return;
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
+
+        if (!pointerDown) {
+          if (e.pointerType === "mouse") {
+            const hp = pickStickerAt(x, y);
+            const nextHover = hp ? { face: hp.face, idx: hp.idx } : null;
+            canvas.style.cursor = hp
+              ? (paintLockMode ? "crosshair" : "pointer")
+              : (paintLockMode ? "default" : "grab");
+            const prevF = hoverSticker ? hoverSticker.face : null;
+            const prevI = hoverSticker ? hoverSticker.idx : -1;
+            const nextF = nextHover ? nextHover.face : null;
+            const nextI = nextHover ? nextHover.idx : -1;
+            if (prevF !== nextF || prevI !== nextI) {
+              hoverSticker = nextHover;
+              render3D();
+            }
+          }
+          return;
+        }
+
+        if (paintLockMode) return;
         const dx = x - lastPointer.x;
         const dy = y - lastPointer.y;
         draggedDist += Math.hypot(dx, dy);
@@ -2236,6 +2663,8 @@
         // Ignore tiny finger touch jitter (<10px) so tapping to paint never accidentally rotates the cube
         if (!isDraggingOrbit && maxDistFromStart <= 10) return;
         isDraggingOrbit = true;
+        hoverSticker = null;
+        if (e.pointerType === "mouse") canvas.style.cursor = "grabbing";
         yaw += dx * 0.011;
         pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.011));
         render3D();
@@ -2253,12 +2682,44 @@
           const hp = pickStickerAt(x, y);
           if (hp) paintSticker(hp.face, hp.idx);
         }
+        if (e.pointerType === "mouse") {
+          const hp = pickStickerAt(x, y);
+          hoverSticker = hp ? { face: hp.face, idx: hp.idx } : null;
+          canvas.style.cursor = hp
+            ? (paintLockMode ? "crosshair" : "pointer")
+            : (paintLockMode ? "default" : "grab");
+          render3D();
+        }
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        if (hoverSticker) {
+          hoverSticker = null;
+          render3D();
+        }
+        canvas.style.cursor = "";
       });
 
       canvas.addEventListener("pointercancel", () => {
         pointerDown = false;
         isDraggingOrbit = false;
+        if (hoverSticker) {
+          hoverSticker = null;
+          render3D();
+        }
+        canvas.style.cursor = "";
       });
+
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        const step = -Math.sign(e.deltaY) * 0.08;
+        const nextZoom = Math.max(0.72, Math.min(1.65, Number((viewZoom + step).toFixed(2))));
+        if (nextZoom !== viewZoom) {
+          viewZoom = nextZoom;
+          updateZoomBadge();
+          render3D();
+        }
+      }, { passive: false });
 
       document.getElementById("lockOrbitBtn").onclick = () => {
         paintLockMode = !paintLockMode;
@@ -2271,9 +2732,18 @@
         showToast(paintLockMode ? "Đã khóa xoay — chạm mọi ô để tô nhanh!" : "Đã mở xoay 3D tự do", "");
       };
 
-      document.getElementById("resetViewBtn").onclick = () => {
+      function resetCameraView() {
         yaw = -0.68;
         pitch = 0.52;
+        viewZoom = 1;
+        updateZoomBadge();
+        render3D();
+      }
+
+      document.getElementById("resetViewBtn").onclick = resetCameraView;
+      document.getElementById("zoomResetBtn").onclick = () => {
+        viewZoom = 1;
+        updateZoomBadge();
         render3D();
       };
 
@@ -2322,6 +2792,7 @@
 
       function paintSticker(face, idx) {
         stopPlayback();
+        clearTwistHighlight();
         solutionMoves = [];
         solutionStep = 0;
         if (mode === "3x3") {
@@ -2365,7 +2836,7 @@
             box.appendChild(t);
             cubeState[face].forEach((cKey, idx) => {
               const tile = document.createElement("div");
-              tile.className = "sticker-2d";
+              tile.className = "sticker-2d" + (isHighlightedSticker(face, idx) ? " twist-warn" : "");
               tile.style.background = COLORS_3X3[cKey].hex;
               tile.onclick = () => paintSticker(face, idx);
               box.appendChild(tile);
@@ -2638,6 +3109,7 @@
 
       document.getElementById("scrambleBtn").onclick = () => {
         stopPlayback();
+        clearTwistHighlight();
         solutionMoves = [];
         solutionStep = 0;
         if (mode === "3x3") {
@@ -2672,6 +3144,7 @@
 
       document.getElementById("resetBtn").onclick = () => {
         stopPlayback();
+        clearTwistHighlight();
         solutionMoves = [];
         solutionStep = 0;
         for (const key of [...scannedFaces]) {
@@ -2702,6 +3175,7 @@
           return;
         }
         stopPlayback();
+        clearTwistHighlight();
         solutionMoves = [];
         solutionStep = 0;
         if (mode === "3x3") {
@@ -2725,37 +3199,106 @@
         renderSolutionCard();
       };
 
-      document.getElementById("solveBtn").onclick = () => {
-        stopPlayback();
-        const res = mode === "3x3" ? solve3x3Offline(cubeState) : solvePyraOffline(pyraState);
+      function applySolveResult(res) {
         if (res.error) {
+          clearTwistHighlight();
           solutionMoves = [];
           solutionStep = 0;
           setStatus(res.error, "err");
           renderAll();
           return;
         }
-        solutionMoves = res.moves;
+        solutionMoves = res.moves || [];
         solutionStep = 0;
         const algoEl = document.getElementById("algoLabel");
         if (algoEl) algoEl.textContent = res.algo || "Ngoại tuyến";
+
+        if (res.cornerTwist) {
+          highlightedCorner = res.cornerTwist;
+          focusCorner3D(res.cornerTwist.cornerName);
+          updateTwistBadge();
+          setStatus(res.info, "warn");
+          renderAll();
+          startTwistPulse();
+          showToast(`⚠ Góc bị lật: ${res.cornerTwist.cornerName} (không đổi màu)`, "warn");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        clearTwistHighlight();
         if (!solutionMoves.length) {
           setStatus(res.info, res.warning ? "warn" : "ok");
         } else if (res.warning) {
           setStatus(res.info, "warn");
         } else {
-          setStatus(`${res.info} Cần <b>${solutionMoves.length} bước</b> để hoàn thành.`, "ok");
+          const savedEntry = recordSolveLogEntry({
+            puzzle: mode,
+            algo: res.algo || "Ngoại tuyến",
+            moves: solutionMoves,
+            solveMs: typeof res.solveMs === "number" ? res.solveMs : null,
+            initialState: mode === "3x3" ? clone3x3(cubeState) : clonePyra(pyraState)
+          });
+          const seqTxt = savedEntry ? ` • Đã lưu <b>#${savedEntry.seq}</b> (${formatDateTimeVi(savedEntry.ts)})` : "";
+          setStatus(`${res.info} Cần <b>${solutionMoves.length} bước</b> để hoàn thành.${seqTxt}`, "ok");
         }
         renderAll();
         if (solutionMoves.length) {
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
+      }
+
+      document.getElementById("solveBtn").onclick = () => {
+        if (solvingBusy) return;
+        stopPlayback();
+        if (mode !== "3x3") {
+          applySolveResult(solvePyraOffline(pyraState));
+          return;
+        }
+
+        // Validate counts, centers, twists/flips/parity immediately before building solver tables
+        const pre = precheck3x3State(cubeState);
+        if (pre.done) {
+          applySolveResult(pre.done);
+          return;
+        }
+
+        const solveBtn = document.getElementById("solveBtn");
+        const needsInit = window.RubikKociemba && !window.RubikKociemba.isInitialized();
+        solvingBusy = true;
+        if (solveBtn) {
+          solveBtn.disabled = true;
+          solveBtn.textContent = needsInit ? "Đang nạp..." : "Đang giải...";
+        }
+        setStatus(
+          needsInit
+            ? "⏳ Đang khởi tạo bộ giải <b>Kociemba</b> ngoại tuyến (chỉ 1 lần đầu, ~1–2 giây)..."
+            : "⏳ Đang tìm lời giải <b>Kociemba</b> ≤ 22 bước...",
+          "warn"
+        );
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            try {
+              const res = solve3x3Offline(cubeState);
+              applySolveResult(res);
+            } catch (err) {
+              applySolveResult({ error: "Lỗi khi giải ngoại tuyến: " + (err && err.message ? err.message : "không xác định") });
+            } finally {
+              solvingBusy = false;
+              if (solveBtn) {
+                solveBtn.disabled = false;
+                solveBtn.textContent = "Giải ngay";
+              }
+            }
+          }, 20);
+        });
       };
 
       // ---------- MODE & TAB SWITCH ----------
       document.getElementById("mode3x3Btn").onclick = () => {
         if (mode === "3x3") return;
         stopPlayback();
+        clearTwistHighlight();
         mode = "3x3";
         solutionMoves = [];
         solutionStep = 0;
@@ -2768,6 +3311,7 @@
       document.getElementById("modePyraBtn").onclick = () => {
         if (mode === "pyraminx") return;
         stopPlayback();
+        clearTwistHighlight();
         mode = "pyraminx";
         solutionMoves = [];
         solutionStep = 0;
@@ -2805,7 +3349,12 @@
           document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
           btn.classList.add("active");
           document.getElementById(btn.dataset.tab).classList.add("active");
-          if (btn.dataset.tab === "tab3d") resizeCanvas();
+          if (btn.dataset.tab === "tab3d") {
+            resizeCanvas();
+            if (highlightedCorner) startTwistPulse();
+          } else {
+            stopTwistPulse();
+          }
           // Auto turn off camera when switching away from camera tab to save battery and keep phone cool
           if (btn.dataset.tab !== "tabCam" && cameraStream) {
             stopCamera();
@@ -3041,11 +3590,27 @@
           status.textContent = "Đã tắt camera.";
           return;
         }
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+          status.className = "status err";
+          status.innerHTML = "Trình duyệt chưa hỗ trợ hoặc đang chặn Camera (bản Web cần mở qua <b>HTTPS</b> hoặc <b>localhost</b>). Bạn vẫn có thể tô màu ở tab 3D / Lưới 2D.";
+          return;
+        }
         try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: "environment" } },
-            audio: false
-          });
+          try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" } },
+              audio: false
+            });
+          } catch (firstErr) {
+            if (firstErr && (firstErr.name === "OverconstrainedError" || firstErr.name === "NotFoundError" || firstErr.name === "AbortError")) {
+              cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false
+              });
+            } else {
+              throw firstErr;
+            }
+          }
           camFrozen = false;
           camVoteBuf = Array.from({ length: 9 }, () => []);
           const video = document.getElementById("cameraVideo");
@@ -3054,11 +3619,11 @@
           document.getElementById("freezeCamBtn").disabled = false;
           document.getElementById("applyScanBtn").disabled = false;
           status.className = "status ok";
-          status.innerHTML = "Camera sau đã bật! Canh 9 ô vào khung ngắm, bấm <b>Chụp giữ</b> rồi <b>Áp dụng mặt</b>.";
+          status.innerHTML = "Camera đã bật! Canh 9 ô vào khung ngắm, bấm <b>Chụp giữ</b> rồi <b>Áp dụng mặt</b>.";
           sampleCameraFrame();
         } catch (err) {
           status.className = "status err";
-          status.innerHTML = "Không thể mở camera (" + (err.message || "chưa cấp quyền") + "). Vui lòng cho phép quyền Camera trong cài đặt Android hoặc tô màu trực tiếp ở tab Lưới 2D.";
+          status.innerHTML = "Không thể mở camera (" + (err.message || "chưa cấp quyền") + "). Vui lòng cho phép quyền Camera trên trình duyệt/Android hoặc tô màu trực tiếp ở tab Lưới 2D.";
         }
       };
 
@@ -3088,6 +3653,7 @@
           if (fBtn) { fBtn.textContent = "Chụp giữ"; fBtn.classList.remove("btn-primary"); }
         }
         stopPlayback();
+        clearTwistHighlight();
         solutionMoves = [];
         solutionStep = 0;
         renderAll();
@@ -3210,11 +3776,43 @@
 
       let algFilter = "ALL";
       const HIST_KEY = "rubik_solver_timer_history_v1";
+      const TIMER_SEQ_KEY = "rubik_solver_timer_seq_v1";
+      const SOLVE_LOG_KEY = "rubik_solver_solve_log_v1";
+      const SOLVE_SEQ_KEY = "rubik_solver_solve_seq_v1";
+      const MAX_SOLVE_LOG = 200;
+
       let timerHistory = [];
       try {
         const saved = localStorage.getItem(HIST_KEY);
         if (saved) timerHistory = JSON.parse(saved) || [];
       } catch (_) { timerHistory = []; }
+
+      let timerSeq = 0;
+      try {
+        timerSeq = parseInt(localStorage.getItem(TIMER_SEQ_KEY) || "0", 10) || 0;
+      } catch (_) { timerSeq = 0; }
+      if (timerSeq < timerHistory.length) {
+        const maxExisting = timerHistory.reduce((m, e) => Math.max(m, e && e.seq ? e.seq : 0), 0);
+        timerSeq = Math.max(timerHistory.length, maxExisting);
+      }
+
+      let solveLog = [];
+      try {
+        const savedLog = localStorage.getItem(SOLVE_LOG_KEY);
+        if (savedLog) solveLog = JSON.parse(savedLog) || [];
+      } catch (_) { solveLog = []; }
+
+      let solveLogSeq = 0;
+      try {
+        solveLogSeq = parseInt(localStorage.getItem(SOLVE_SEQ_KEY) || "0", 10) || 0;
+      } catch (_) { solveLogSeq = 0; }
+      if (solveLogSeq < solveLog.length) {
+        const maxExistingLog = solveLog.reduce((m, e) => Math.max(m, e && e.seq ? e.seq : 0), 0);
+        solveLogSeq = Math.max(solveLog.length, maxExistingLog);
+      }
+      let solveLogCollapsed = false;
+      let clearTimerArmed = null;
+      let clearSolveLogArmed = null;
 
       let timerState = "idle"; // "idle" | "holding" | "ready" | "running"
       let timerStartMs = 0;
@@ -3222,6 +3820,145 @@
       let timerRafId = null;
       let holdTimeoutId = null;
       let currentScramble = "";
+
+      function formatDateTimeVi(ts) {
+        const d = new Date(ts || Date.now());
+        if (isNaN(d.getTime())) return "--";
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const ss = String(d.getSeconds()).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mo = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return `${hh}:${mm}:${ss} • ${dd}/${mo}/${yyyy}`;
+      }
+
+      function saveSolveLog() {
+        try {
+          localStorage.setItem(SOLVE_LOG_KEY, JSON.stringify(solveLog));
+          localStorage.setItem(SOLVE_SEQ_KEY, String(solveLogSeq));
+        } catch (_) {}
+      }
+
+      function recordSolveLogEntry({ puzzle, algo, moves, solveMs, initialState }) {
+        if (!Array.isArray(moves) || !moves.length) return null;
+        solveLogSeq += 1;
+        const entry = {
+          seq: solveLogSeq,
+          ts: Date.now(),
+          puzzle: puzzle === "pyraminx" ? "pyraminx" : "3x3",
+          algo: algo || "Ngoại tuyến",
+          moveCount: moves.length,
+          moves: [...moves],
+          solveMs: typeof solveMs === "number" ? solveMs : null,
+          initialState
+        };
+        solveLog.unshift(entry);
+        if (solveLog.length > MAX_SOLVE_LOG) solveLog.length = MAX_SOLVE_LOG;
+        saveSolveLog();
+        renderSolveLog();
+        return entry;
+      }
+
+      function replaySolveLogEntry(entry) {
+        if (!entry || !Array.isArray(entry.moves)) return;
+        stopPlayback();
+        clearTwistHighlight();
+        mode = entry.puzzle === "pyraminx" ? "pyraminx" : "3x3";
+        document.getElementById("mode3x3Btn").classList.toggle("active", mode === "3x3");
+        document.getElementById("modePyraBtn").classList.toggle("active", mode === "pyraminx");
+        if (entry.initialState) {
+          if (mode === "3x3") {
+            cubeState = clone3x3(entry.initialState);
+            cubeScrambleHistory = [];
+          } else {
+            pyraState = clonePyra(entry.initialState);
+            pyraScrambleHistory = [];
+          }
+        }
+        solutionMoves = [...entry.moves];
+        solutionStep = 0;
+        const algoEl = document.getElementById("algoLabel");
+        if (algoEl) algoEl.textContent = entry.algo || "Đã lưu";
+        setStatus(`Đang xem lại lần giải <b>#${entry.seq}</b> (${formatDateTimeVi(entry.ts)}) — <b>${solutionMoves.length} bước</b>.`, "ok");
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderSolveLog() {
+        const countEl = document.getElementById("solveLogCount");
+        const listEl = document.getElementById("solveLogList");
+        const toggleBtn = document.getElementById("toggleSolveLogBtn");
+        if (!listEl || !countEl) return;
+        countEl.textContent = solveLog.length;
+        if (toggleBtn) toggleBtn.textContent = solveLogCollapsed ? "Mở xem" : "Thu gọn";
+        listEl.style.display = solveLogCollapsed ? "none" : "flex";
+        if (solveLogCollapsed) return;
+
+        listEl.innerHTML = "";
+        if (!solveLog.length) {
+          listEl.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--muted); padding:10px;">Chưa có lần giải máy nào được lưu. Bấm <b>Giải ngay</b> để tự động lưu kèm số thứ tự &amp; ngày giờ!</div>`;
+          return;
+        }
+        solveLog.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          row.style.alignItems = "flex-start";
+
+          const left = document.createElement("div");
+          left.style.minWidth = "0";
+          left.style.flex = "1";
+          const seqNum = entry.seq || (solveLog.length - idx);
+          const puzLabel = entry.puzzle === "pyraminx" ? "Pyra" : "3×3";
+          const msTxt = typeof entry.solveMs === "number" ? ` • ${entry.solveMs}ms` : "";
+
+          const topLine = document.createElement("div");
+          topLine.style.display = "flex";
+          topLine.style.alignItems = "center";
+          topLine.style.flexWrap = "wrap";
+          topLine.style.gap = "5px";
+          topLine.innerHTML = `<span class="history-seq">#${seqNum}</span><span class="history-time">${entry.moveCount || (entry.moves ? entry.moves.length : 0)} bước</span><small style="color:var(--accent); font-weight:700;">${puzLabel}</small><small style="color:var(--muted);">${entry.algo || "Ngoại tuyến"}${msTxt}</small>`;
+
+          const metaLine = document.createElement("div");
+          metaLine.className = "history-meta";
+          metaLine.textContent = formatDateTimeVi(entry.ts);
+
+          const movesLine = document.createElement("div");
+          movesLine.className = "history-moves";
+          movesLine.textContent = Array.isArray(entry.moves) ? entry.moves.join(" ") : "";
+
+          left.append(topLine, metaLine, movesLine);
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.flexDirection = "column";
+          right.style.gap = "4px";
+          right.style.flex = "0 0 auto";
+
+          const bReplay = document.createElement("button");
+          bReplay.type = "button";
+          bReplay.className = "mini-btn";
+          bReplay.style.color = "var(--accent)";
+          bReplay.style.borderColor = "rgba(56,189,248,0.4)";
+          bReplay.textContent = "Xem lại";
+          bReplay.onclick = () => replaySolveLogEntry(entry);
+
+          const bDel = document.createElement("button");
+          bDel.type = "button";
+          bDel.className = "mini-btn del";
+          bDel.textContent = "✕";
+          bDel.title = "Xóa lần giải này";
+          bDel.onclick = () => {
+            solveLog.splice(idx, 1);
+            saveSolveLog();
+            renderSolveLog();
+          };
+
+          right.append(bReplay, bDel);
+          row.append(left, right);
+          listEl.appendChild(row);
+        });
+      }
 
       function formatMs(ms) {
         if (ms == null || !isFinite(ms)) return "--";
@@ -3267,7 +4004,10 @@
       }
 
       function saveHistory() {
-        try { localStorage.setItem(HIST_KEY, JSON.stringify(timerHistory)); } catch (_) {}
+        try {
+          localStorage.setItem(HIST_KEY, JSON.stringify(timerHistory));
+          localStorage.setItem(TIMER_SEQ_KEY, String(timerSeq));
+        } catch (_) {}
       }
 
       function effectiveTime(entry) {
@@ -3307,17 +4047,35 @@
           list.innerHTML = `<div style="text-align:center; font-size:12px; color:var(--muted); padding:10px;">Chưa có lần giải nào. Hãy giữ đồng hồ để bắt đầu!</div>`;
           return;
         }
-        timerHistory.slice(0, 30).forEach((entry, idx) => {
+        timerHistory.slice(0, 100).forEach((entry, idx) => {
           const row = document.createElement("div");
           row.className = "history-item";
           const disp = entry.penalty === "DNF"
             ? "DNF"
             : formatMs(entry.ms + (entry.penalty === "+2" ? 2000 : 0)) + (entry.penalty === "+2" ? "+" : "");
+          const seqNum = entry.seq || (timerHistory.length - idx);
           const left = document.createElement("div");
-          left.innerHTML = `<span style="color:var(--muted); margin-right:6px;">#${timerHistory.length - idx}</span><span class="history-time">${disp}</span> <small style="color:var(--muted); margin-left:4px;">${entry.puzzle === "pyraminx" ? "Pyra" : "3×3"}</small>`;
+          left.style.minWidth = "0";
+          left.style.flex = "1";
+          const topLine = document.createElement("div");
+          topLine.style.display = "flex";
+          topLine.style.alignItems = "center";
+          topLine.style.gap = "6px";
+          topLine.innerHTML = `<span class="history-seq">#${seqNum}</span><span class="history-time">${disp}</span><small style="color:var(--muted);">${entry.puzzle === "pyraminx" ? "Pyra" : "3×3"}</small>`;
+          const metaLine = document.createElement("div");
+          metaLine.className = "history-meta";
+          metaLine.textContent = formatDateTimeVi(entry.ts);
+          left.append(topLine, metaLine);
+          if (entry.scramble) {
+            const scrLine = document.createElement("div");
+            scrLine.className = "history-moves";
+            scrLine.textContent = entry.scramble;
+            left.appendChild(scrLine);
+          }
           const right = document.createElement("div");
           right.style.display = "flex";
           right.style.gap = "4px";
+          right.style.flex = "0 0 auto";
 
           const b2 = document.createElement("button");
           b2.type = "button";
@@ -3394,7 +4152,9 @@
         timerState = "idle";
         updateTimerUi();
         if (timerElapsedMs >= 100) {
+          timerSeq += 1;
           timerHistory.unshift({
+            seq: timerSeq,
             ms: Math.round(timerElapsedMs),
             penalty: "",
             puzzle: mode,
@@ -3407,12 +4167,14 @@
         }
       }
 
-      timerPad.addEventListener("pointerdown", e => {
-        e.preventDefault();
+      let spaceTimerHeld = false;
+
+      function beginTimerHold() {
         if (timerState === "running") {
           stopTimer();
           return;
         }
+        if (holdTimeoutId) clearTimeout(holdTimeoutId);
         timerState = "holding";
         updateTimerUi();
         holdTimeoutId = setTimeout(() => {
@@ -3421,9 +4183,9 @@
             updateTimerUi();
           }
         }, 350);
-      });
+      }
 
-      const releasePad = () => {
+      function releaseTimerHold() {
         if (holdTimeoutId) { clearTimeout(holdTimeoutId); holdTimeoutId = null; }
         if (timerState === "ready") {
           startTimer();
@@ -3431,10 +4193,78 @@
           timerState = "idle";
           updateTimerUi();
         }
-      };
-      timerPad.addEventListener("pointerup", releasePad);
-      timerPad.addEventListener("pointercancel", releasePad);
-      timerPad.addEventListener("pointerleave", releasePad);
+      }
+
+      timerPad.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        beginTimerHold();
+      });
+
+      timerPad.addEventListener("pointerup", releaseTimerHold);
+      timerPad.addEventListener("pointercancel", releaseTimerHold);
+      timerPad.addEventListener("pointerleave", releaseTimerHold);
+
+      function isEditableFocused() {
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = (el.tagName || "").toUpperCase();
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || !!el.isContentEditable;
+      }
+
+      document.addEventListener("keydown", e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || isEditableFocused()) return;
+        const timerTabActive = !!document.getElementById("tabTimer")?.classList.contains("active");
+
+        if (timerTabActive) {
+          if (timerState === "running") {
+            e.preventDefault();
+            stopTimer();
+            return;
+          }
+          if (e.code === "Space") {
+            e.preventDefault();
+            if (e.repeat || spaceTimerHeld) return;
+            spaceTimerHeld = true;
+            beginTimerHold();
+            return;
+          }
+        }
+
+        if (isTab3dActive() && solutionMoves.length > 0) {
+          if (e.code === "ArrowRight") {
+            e.preventDefault();
+            if (solutionStep < solutionMoves.length) document.getElementById("nextStepBtn").click();
+            return;
+          }
+          if (e.code === "ArrowLeft") {
+            e.preventDefault();
+            if (solutionStep > 0) document.getElementById("prevStepBtn").click();
+            return;
+          }
+          if (e.code === "Space" || e.code === "KeyP") {
+            e.preventDefault();
+            if (!e.repeat) document.getElementById("playPauseBtn").click();
+            return;
+          }
+        }
+      });
+
+      document.addEventListener("keyup", e => {
+        if (e.code === "Space" && spaceTimerHeld) {
+          e.preventDefault();
+          spaceTimerHeld = false;
+          if (document.getElementById("tabTimer")?.classList.contains("active")) {
+            releaseTimerHold();
+          } else if (timerState === "holding" || timerState === "ready") {
+            releaseTimerHold();
+          }
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        spaceTimerHeld = false;
+        if (timerState === "holding" || timerState === "ready") releaseTimerHold();
+      });
 
       timerToggleBtn.onclick = () => {
         if (timerState === "running") stopTimer();
@@ -3452,13 +4282,53 @@
 
       document.getElementById("newScrambleBtn").onclick = generateWcaScramble;
       document.getElementById("clearHistBtn").onclick = () => {
+        const btn = document.getElementById("clearHistBtn");
+        if (!clearTimerArmed) {
+          if (!timerHistory.length) return;
+          btn.textContent = "Xác nhận xóa?";
+          clearTimerArmed = setTimeout(() => {
+            clearTimerArmed = null;
+            btn.textContent = "Xóa hết";
+          }, 3000);
+          return;
+        }
+        clearTimeout(clearTimerArmed);
+        clearTimerArmed = null;
+        btn.textContent = "Xóa hết";
         timerHistory = [];
+        timerSeq = 0;
         saveHistory();
         renderTimerStatsAndHistory();
       };
 
+      document.getElementById("toggleSolveLogBtn").onclick = () => {
+        solveLogCollapsed = !solveLogCollapsed;
+        renderSolveLog();
+      };
+
+      document.getElementById("clearSolveLogBtn").onclick = () => {
+        const btn = document.getElementById("clearSolveLogBtn");
+        if (!clearSolveLogArmed) {
+          if (!solveLog.length) return;
+          btn.textContent = "Xác nhận xóa?";
+          clearSolveLogArmed = setTimeout(() => {
+            clearSolveLogArmed = null;
+            btn.textContent = "Xóa hết";
+          }, 3000);
+          return;
+        }
+        clearTimeout(clearSolveLogArmed);
+        clearSolveLogArmed = null;
+        btn.textContent = "Xóa hết";
+        solveLog = [];
+        solveLogSeq = 0;
+        saveSolveLog();
+        renderSolveLog();
+      };
+
       function loadAlgorithmPreview(alg) {
         stopPlayback();
+        clearTwistHighlight();
         mode = alg.puzzle;
         document.getElementById("mode3x3Btn").classList.toggle("active", mode === "3x3");
         document.getElementById("modePyraBtn").classList.toggle("active", mode === "pyraminx");
@@ -3531,14 +4401,20 @@
       // Release camera automatically when app goes to background (Android 16 privacy & power saving)
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
+          spaceTimerHeld = false;
+          if (timerState === "holding" || timerState === "ready") releaseTimerHold();
           stopPlayback();
+          stopTwistPulse();
           stopCamera();
+        } else if (highlightedCorner && isTab3dActive()) {
+          startTwistPulse();
         }
       });
 
       // Init
       updateCamPreview(lastDetected);
       generateWcaScramble();
+      renderSolveLog();
       renderTimerStatsAndHistory();
       renderAlgorithms();
       window.addEventListener("resize", resizeCanvas);
