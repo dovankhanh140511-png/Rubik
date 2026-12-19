@@ -590,6 +590,35 @@
       border: 2px solid rgba(56, 189, 248, 0.9);
       box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.45);
     }
+    .cam-grid.pyra {
+      width: 214px;
+      height: 186px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+    }
+    .cam-pyra-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+    }
+    .cam-tri-guide {
+      fill: rgba(2, 6, 23, 0.14);
+      stroke: rgba(255, 255, 255, 0.88);
+      stroke-width: 2.2;
+      stroke-linejoin: round;
+    }
+    .cam-tri-outer {
+      fill: none;
+      stroke: rgba(56, 189, 248, 0.95);
+      stroke-width: 3;
+      stroke-linejoin: round;
+    }
     .cam-cell {
       border-radius: 8px;
       border: 2px solid rgba(255, 255, 255, 0.85);
@@ -601,6 +630,23 @@
       gap: 6px;
       justify-content: center;
       margin: 8px 0;
+    }
+    .cam-preview-grid.pyra {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 6px 0;
+    }
+    .cam-preview-pyra-svg {
+      width: 168px;
+      height: 146px;
+      display: block;
+    }
+    .cam-preview-tri {
+      stroke: rgba(15, 23, 42, 0.9);
+      stroke-width: 2.2;
+      stroke-linejoin: round;
+      cursor: pointer;
     }
     .cam-preview-cell {
       width: 44px;
@@ -619,6 +665,56 @@
     }
     .cam-preview-cell:active { transform: scale(0.92); }
     .cam-preview-cell.locked { border-color: rgba(250, 204, 21, 0.85); }
+
+    .pyra-view-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .pyra-view-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .pyra-view-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .pyra-view-btn {
+      padding: 6px 9px;
+      min-height: 32px;
+      font-size: 11px;
+      border-radius: 9px;
+    }
+    .pyra-view-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.22);
+      color: #fff;
+    }
+    .pyra-color-opts {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      flex-wrap: wrap;
+    }
+    .pyra-color-opts-tip {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+      flex: 1 1 170px;
+    }
     .face-select-row {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -1070,6 +1166,15 @@
             <div class="canvas-twist-badge" id="canvasTwistBadge" role="status" aria-live="polite"></div>
             <div class="canvas-hint" id="canvasHint">Vuốt để xoay 3D • Chạm ô để tô màu</div>
           </div>
+          <div class="pyra-view-bar" id="pyraViewBar">
+            <span class="pyra-view-label">Góc nhìn mặt:</span>
+            <div class="pyra-view-btns">
+              <button class="mini-btn pyra-view-btn" data-pview="F" type="button">Trước (F)</button>
+              <button class="mini-btn pyra-view-btn" data-pview="L" type="button">Trái (L)</button>
+              <button class="mini-btn pyra-view-btn" data-pview="R" type="button">Phải (R)</button>
+              <button class="mini-btn pyra-view-btn" data-pview="D" type="button">👁 Đáy (D)</button>
+            </div>
+          </div>
         </div>
         <div class="pc-shortcuts-hint" id="pc3dHint">
           <b>Thao tác PC:</b> Kéo chuột để xoay • Cuộn để phóng to/thu nhỏ • Rê &amp; click ô để tô màu • <kbd>←</kbd> <kbd>→</kbd> chuyển bước • <kbd>Space</kbd> / <kbd>P</kbd> tự chạy
@@ -1110,6 +1215,10 @@
             <span class="palette-label">Cọ sửa màu:</span>
             <div class="swatches" id="palette3d"></div>
           </div>
+          <div class="pyra-color-opts" id="pyraColorOpts">
+            <span class="pyra-color-opts-tip">Tô 4 màu bất kỳ × 9 ô (máy tự nhận vị trí các mặt theo 4 cụm tâm).</span>
+            <button class="mini-btn" id="pyraToggleWhiteBtn" type="button">Đáy: Vàng ↔ Trắng</button>
+          </div>
 
           <div style="display:flex; gap:6px; margin-top:12px;">
             <input
@@ -1142,9 +1251,13 @@
     <!-- TAB 2: 2D NET -->
     <section class="panel" id="tab2d">
       <div class="card">
-        <div class="palette-row" style="margin-bottom:12px;">
+        <div class="palette-row" style="margin-bottom:10px;">
           <span class="palette-label">Chọn màu để tô:</span>
           <div class="swatches" id="palette2d"></div>
+        </div>
+        <div class="pyra-color-opts" id="pyraColorOpts2d" style="margin-top:0; margin-bottom:10px;">
+          <span class="pyra-color-opts-tip">Cụm tâm 4 đỉnh tự nhận màu — bẻ góc chóp (u, l, r, b) được giải tự động.</span>
+          <button class="mini-btn" id="pyraToggleWhiteBtn2d" type="button">Đáy: Vàng ↔ Trắng</button>
         </div>
         <div id="netContainer"></div>
         <p style="font-size:12px; color:var(--muted); margin:10px 0 0; text-align:center;" id="netTip">
@@ -1185,7 +1298,7 @@
           <button class="btn btn-success" id="applyScanBtn" type="button" disabled>Áp dụng mặt</button>
         </div>
 
-        <div style="text-align:center; font-size:12px; color:var(--muted); margin-top:10px;">
+        <div style="text-align:center; font-size:12px; color:var(--muted); margin-top:10px;" id="camPreviewTitle">
           Xem trước 9 ô (<b>chạm ô bất kỳ để sửa tay</b> nếu ánh sáng gắt):
         </div>
         <div class="cam-preview-grid" id="camPreviewGrid"></div>
@@ -1266,8 +1379,32 @@
         F: { name: "Xanh lá", hex: "#22c55e", text: "#052e16" },
         R: { name: "Đỏ", hex: "#ef4444", text: "#fff" },
         L: { name: "Xanh dương", hex: "#2563eb", text: "#fff" },
-        D: { name: "Vàng", hex: "#facc15", text: "#0f172a" }
+        D: { name: "Vàng", hex: "#facc15", text: "#0f172a" },
+        W: { name: "Trắng", hex: "#f8fafc", text: "#0f172a" }
       };
+
+      const PYRA_TRI_UP = [
+        [[64,6],[45,38],[83,38]],
+        [[45,38],[26,70],[64,70]],
+        [[45,38],[83,38],[64,70]],
+        [[83,38],[64,70],[102,70]],
+        [[26,70],[7,102],[45,102]],
+        [[26,70],[64,70],[45,102]],
+        [[64,70],[45,102],[83,102]],
+        [[64,70],[102,70],[83,102]],
+        [[102,70],[83,102],[121,102]]
+      ];
+      const PYRA_TRI_DOWN = [
+        [[64,102],[45,70],[83,70]],
+        [[45,70],[26,38],[64,38]],
+        [[45,70],[83,70],[64,38]],
+        [[83,70],[64,38],[102,38]],
+        [[26,38],[7,6],[45,6]],
+        [[26,38],[64,38],[45,6]],
+        [[64,38],[45,6],[83,6]],
+        [[64,38],[102,38],[83,6]],
+        [[102,38],[83,6],[121,6]]
+      ];
 
       const FACE_LABELS_3X3 = {
         U: "U (Trên - Trắng)",
@@ -1278,12 +1415,17 @@
         B: "B (Sau - Dương)"
       };
 
-      const FACE_LABELS_PYRA = {
-        F: "F (Trước - Lá)",
-        R: "R (Phải - Đỏ)",
-        L: "L (Trái - Dương)",
-        D: "D (Đáy - Vàng)"
-      };
+      let pyraUseWhite = false;
+
+      function getFaceLabelsPyra() {
+        const dCol = pyraUseWhite ? COLORS_PYRA.W.name : COLORS_PYRA.D.name;
+        return {
+          F: "F (Trước - Lá)",
+          L: "L (Trái - Dương)",
+          R: "R (Phải - Đỏ)",
+          D: `D (Đáy ▽ - ${dCol})`
+        };
+      }
 
       const MOVE_DESC_3X3 = {
         "U": "Xoay tầng Trên (U) cùng chiều kim đồng hồ 90°",
@@ -1431,11 +1573,12 @@
       }
 
       function createSolvedPyra() {
+        const dCol = pyraUseWhite ? "W" : "D";
         return {
           F: Array(9).fill("F"),
           R: Array(9).fill("R"),
           L: Array(9).fill("L"),
-          D: Array(9).fill("D")
+          D: Array(9).fill(dCol)
         };
       }
 
@@ -1445,6 +1588,12 @@
 
       function isSolvedPyra(s) {
         return ["F","R","L","D"].every(f => s[f].every(c => c === f));
+      }
+
+      function isGoalPyra(s) {
+        const cols = ["F","R","L","D"].map(f => s[f][0]);
+        if (new Set(cols).size !== 4) return false;
+        return ["F","R","L","D"].every(f => s[f].every(c => c === s[f][0]));
       }
 
       function invertMove(m) {
@@ -1617,42 +1766,41 @@
         arr[a] = tmp;
       }
 
-      // Stickers per face:
-      //       0 (top tip)
-      //     1   2   3 (mid: 1=left, 2=center-down, 3=right)
-      //   4   5   6   7   8 (bottom: 4=left tip, 5,6,7, 8=right tip)
+      // Stickers per face (F, L, R upright △; D inverted ▽ viewed by tilting F up):
+      // Upright (F, L, R): 0=top tip, 1..3=mid, 4..8=bottom edge
+      // Inverted (D):      4..8=top edge (shared with F: L=4..R=8), 1..3=mid, 0=bottom tip (B)
       function applyBaseMovePyra(s, base) {
         const n = clonePyra(s);
         if (base === "u") {
-          n.F[0] = s.R[0]; n.R[0] = s.L[0]; n.L[0] = s.F[0];
+          n.L[0] = s.F[0]; n.R[0] = s.L[0]; n.F[0] = s.R[0];
         } else if (base === "l") {
-          n.F[4] = s.L[8]; n.L[8] = s.D[0]; n.D[0] = s.F[4];
+          n.D[4] = s.F[4]; n.L[8] = s.D[4]; n.F[4] = s.L[8];
         } else if (base === "r") {
-          n.F[8] = s.D[8]; n.D[8] = s.R[4]; n.R[4] = s.F[8];
+          n.R[4] = s.F[8]; n.D[8] = s.R[4]; n.F[8] = s.D[8];
         } else if (base === "b") {
-          n.L[4] = s.R[8]; n.R[8] = s.D[4]; n.D[4] = s.L[4];
+          n.D[0] = s.L[4]; n.R[8] = s.D[0]; n.L[4] = s.R[8];
         } else if (base === "U") {
-          [0,1,2,3].forEach(i => { n.F[i] = s.R[i]; n.R[i] = s.L[i]; n.L[i] = s.F[i]; });
+          [0, 1, 2, 3].forEach(i => { n.L[i] = s.F[i]; n.R[i] = s.L[i]; n.F[i] = s.R[i]; });
         } else if (base === "L") {
-          const mapF = [4,1,5,6], mapL = [8,7,6,3], mapD = [0,1,2,5];
+          const mapF = [4, 1, 5, 6], mapD = [4, 6, 5, 1], mapL = [8, 6, 7, 3];
           for (let k = 0; k < 4; k++) {
-            n.F[mapF[k]] = s.L[mapL[k]];
-            n.L[mapL[k]] = s.D[mapD[k]];
             n.D[mapD[k]] = s.F[mapF[k]];
+            n.L[mapL[k]] = s.D[mapD[k]];
+            n.F[mapF[k]] = s.L[mapL[k]];
           }
         } else if (base === "R") {
-          const mapF = [8,7,6,3], mapD = [8,7,6,3], mapR = [4,5,6,1];
+          const mapF = [8, 7, 6, 3], mapR = [4, 5, 1, 6], mapD = [8, 7, 3, 6];
           for (let k = 0; k < 4; k++) {
-            n.F[mapF[k]] = s.D[mapD[k]];
-            n.D[mapD[k]] = s.R[mapR[k]];
             n.R[mapR[k]] = s.F[mapF[k]];
+            n.D[mapD[k]] = s.R[mapR[k]];
+            n.F[mapF[k]] = s.D[mapD[k]];
           }
         } else if (base === "B") {
-          const mapL = [4,5,6,1], mapR = [8,7,6,3], mapD = [4,5,6,1];
+          const mapL = [4, 5, 1, 6], mapD = [0, 2, 1, 3], mapR = [8, 7, 6, 3];
           for (let k = 0; k < 4; k++) {
-            n.L[mapL[k]] = s.R[mapR[k]];
-            n.R[mapR[k]] = s.D[mapD[k]];
             n.D[mapD[k]] = s.L[mapL[k]];
+            n.R[mapR[k]] = s.D[mapD[k]];
+            n.L[mapL[k]] = s.R[mapR[k]];
           }
         }
         return n;
@@ -1666,17 +1814,71 @@
         return cur;
       }
 
-      function validatePyra(s) {
-        const counts = { F: 0, R: 0, L: 0, D: 0 };
+      function analyzeAndMapPyra(s) {
+        const allKeys = Object.keys(COLORS_PYRA);
+        const counts = {};
+        allKeys.forEach(k => { counts[k] = 0; });
         for (const f of ["F","R","L","D"]) {
-          for (const c of s[f]) counts[c]++;
+          for (const c of s[f]) counts[c] = (counts[c] || 0) + 1;
         }
-        const bad = [];
-        for (const f of ["F","R","L","D"]) {
-          if (counts[f] !== 9) bad.push(`${COLORS_PYRA[f].name}: ${counts[f]}/9`);
+        const activeKeys = allKeys.filter(k => counts[k] > 0);
+        if (activeKeys.length !== 4 || activeKeys.some(k => counts[k] !== 9)) {
+          if (activeKeys.length === 4) {
+            const bad = activeKeys.filter(k => counts[k] !== 9).map(k => `${COLORS_PYRA[k].name}: ${counts[k]}/9`);
+            return { error: `Mỗi màu Pyraminx cần đúng 9 tam giác: ${bad.join(", ")}.` };
+          }
+          const summary = activeKeys.map(k => `${COLORS_PYRA[k].name}: ${counts[k]}`).join(", ");
+          return { error: `Pyraminx cần đúng 4 màu (mỗi màu 9 tam giác). Hiện đang có ${activeKeys.length} màu (${summary}).` };
         }
-        if (bad.length) return `Mỗi màu Pyraminx cần đúng 9 tam giác: ${bad.join(", ")}.`;
-        return null;
+
+        // Axial center trios (never leave their corner vertex):
+        const trios = [
+          { name: "Trên (U)", faceMissing: "D", vals: [s.F[2], s.L[2], s.R[2]] },
+          { name: "Trái (L)", faceMissing: "R", vals: [s.F[5], s.D[5], s.L[7]] },
+          { name: "Phải (R)", faceMissing: "L", vals: [s.F[7], s.R[5], s.D[7]] },
+          { name: "Sau (B)",  faceMissing: "F", vals: [s.L[5], s.D[2], s.R[7]] }
+        ];
+        const colorToFace = {};
+        const missingColors = {};
+        for (const tr of trios) {
+          if (new Set(tr.vals).size !== 3) {
+            return { error: `Cụm 3 ô tâm quanh đỉnh <b>${tr.name}</b> đang bị trùng màu! Hãy kiểm tra lại 3 ô tâm quanh đỉnh đó.` };
+          }
+          const miss = activeKeys.find(k => !tr.vals.includes(k));
+          if (!miss) {
+            return { error: `Cụm tâm quanh đỉnh <b>${tr.name}</b> không khớp với 4 màu đang chọn.` };
+          }
+          missingColors[tr.faceMissing] = miss;
+          colorToFace[miss] = tr.faceMissing;
+        }
+        if (new Set(Object.values(missingColors)).size !== 4) {
+          return { error: "4 cụm tâm của Pyraminx đang bị mâu thuẫn màu sắc (có 2 mặt đối diện bị nhận trùng màu). Hãy kiểm tra lại các ô tâm của 4 mặt!" };
+        }
+
+        const mapped = {
+          F: s.F.map(c => colorToFace[c]),
+          R: s.R.map(c => colorToFace[c]),
+          L: s.L.map(c => colorToFace[c]),
+          D: s.D.map(c => colorToFace[c])
+        };
+
+        const isCyclic3 = (arr, t) => (
+          (arr[0] === t[0] && arr[1] === t[1] && arr[2] === t[2]) ||
+          (arr[0] === t[1] && arr[1] === t[2] && arr[2] === t[0]) ||
+          (arr[0] === t[2] && arr[1] === t[0] && arr[2] === t[1])
+        );
+        const cyclicChecks = [
+          { name: "Trên (U)", vals: [mapped.F[2], mapped.L[2], mapped.R[2]], target: ["F","L","R"] },
+          { name: "Trái (L)", vals: [mapped.F[5], mapped.D[5], mapped.L[7]], target: ["F","D","L"] },
+          { name: "Phải (R)", vals: [mapped.F[7], mapped.R[5], mapped.D[7]], target: ["F","R","D"] },
+          { name: "Sau (B)",  vals: [mapped.L[5], mapped.D[2], mapped.R[7]], target: ["L","D","R"] }
+        ];
+        for (const cc of cyclicChecks) {
+          if (!isCyclic3(cc.vals, cc.target)) {
+            return { error: `Thứ tự màu quanh tâm đỉnh <b>${cc.name}</b> bị ngược chiều so với khối thật (có thể 2 mặt Trái/Phải hoặc Trước/Đáy bị nhập tráo chỗ). Hãy kiểm tra lại!` };
+          }
+        }
+        return { mapped };
       }
 
       // ---------- OFFLINE BFS HELPER (for short manual edits) ----------
@@ -2165,69 +2367,170 @@
         };
       }
 
-      function solvePyraOffline(s) {
-        if (isSolvedPyra(s)) return { moves: [], info: "Pyraminx đã được giải xong!" };
-        const err = validatePyra(s);
-        if (err) return { error: err };
-
-        if (pyraScrambleHistory.length > 0) {
-          let test = createSolvedPyra();
-          for (const m of pyraScrambleHistory) test = applyMovePyra(test, m);
-          const match = ["F","R","L","D"].every(f => test[f].join("") === s[f].join(""));
-          if (match) {
-            const inv = pyraScrambleHistory.slice().reverse().map(invertMove);
-            return {
-              moves: simplifyMoves(inv, false),
-              info: "Đã giải tối ưu Pyraminx ngoại tuyến!"
-            };
-          }
-        }
-
-        // Solve tips first
-        let cur = clonePyra(s);
-        const tipMoves = [];
-        const tipChecks = [
-          { f: "F", i: 0, m: "u", m2: "u'" },
-          { f: "F", i: 4, m: "l", m2: "l'" },
-          { f: "F", i: 8, m: "r", m2: "r'" },
-          { f: "L", i: 4, m: "b", m2: "b'" }
-        ];
-        for (const t of tipChecks) {
-          if (cur[t.f][t.i] !== t.f) {
-            const c1 = applyMovePyra(cur, t.m);
-            if (c1[t.f][t.i] === t.f) { cur = c1; tipMoves.push(t.m); }
-            else { cur = applyMovePyra(cur, t.m2); tipMoves.push(t.m2); }
-          }
-        }
-        if (isSolvedPyra(cur)) {
-          return { moves: tipMoves, info: "Đã giải các chóp nhỏ Pyraminx!" };
-        }
-        // BFS for body moves
+      let pyraBwdTable = null;
+      function getPyraBwdTable() {
+        if (pyraBwdTable) return pyraBwdTable;
         const bodyMoves = ["U","U'","L","L'","R","R'","B","B'"];
         const keyOf = st => st.F.join("") + st.R.join("") + st.L.join("") + st.D.join("");
-        const target = keyOf(createSolvedPyra());
-        const q = [{ st: cur, path: [] }];
-        const vis = new Set([keyOf(cur)]);
-        let nodes = 0;
-        while (q.length && nodes < 20000) {
-          const item = q.shift();
-          nodes++;
-          if (item.path.length >= 6) continue;
-          const last = item.path.length ? item.path[item.path.length - 1][0] : "";
+        const solved = {
+          F: Array(9).fill("F"), R: Array(9).fill("R"),
+          L: Array(9).fill("L"), D: Array(9).fill("D")
+        };
+        const map = new Map();
+        const solvedKey = keyOf(solved);
+        map.set(solvedKey, "");
+        const q = [{ st: solved, path: "", last: "", depth: 0 }];
+        let head = 0;
+        while (head < q.length) {
+          const item = q[head++];
+          if (item.depth >= 5) continue;
           for (const m of bodyMoves) {
-            if (m[0] === last) continue;
+            if (m[0] === item.last) continue;
             const ns = applyMovePyra(item.st, m);
             const k = keyOf(ns);
-            if (k === target) {
-              return { moves: [...tipMoves, ...item.path, m], info: "Đã giải Pyraminx ngoại tuyến!" };
-            }
-            if (!vis.has(k)) {
-              vis.add(k);
-              q.push({ st: ns, path: [...item.path, m] });
+            if (!map.has(k)) {
+              const inv = invertMove(m);
+              const pathToSolved = item.path ? (inv + " " + item.path) : inv;
+              map.set(k, pathToSolved);
+              if (item.depth + 1 < 5) {
+                q.push({ st: ns, path: pathToSolved, last: m[0], depth: item.depth + 1 });
+              }
             }
           }
         }
-        return { error: "Không tìm thấy lời giải ngắn cho cấu hình Pyraminx này. Hãy kiểm tra lại màu sắc các mặt." };
+        pyraBwdTable = map;
+        return pyraBwdTable;
+      }
+
+      function solvePyraOffline(s) {
+        const t0 = performance.now();
+        if (isGoalPyra(s)) {
+          return { moves: [], algo: "BFS tối ưu (≤15 bước)", solveMs: 0, info: "Pyraminx đã được giải xong!" };
+        }
+
+        const analysis = analyzeAndMapPyra(s);
+        if (analysis.error) return { error: analysis.error };
+
+        // 1) Auto-solve all 4 tips relative to their adjacent axial centers (tip twists are normal on Pyraminx!)
+        let cur = clonePyra(analysis.mapped);
+        const tipMoves = [];
+        const tipDefs = [
+          { name: "Trên (u)", m: "u", m2: "u'", ok: st => st.F[0] === st.F[2] && st.L[0] === st.L[2] && st.R[0] === st.R[2] },
+          { name: "Trái (l)", m: "l", m2: "l'", ok: st => st.F[4] === st.F[5] && st.D[4] === st.D[5] && st.L[8] === st.L[7] },
+          { name: "Phải (r)", m: "r", m2: "r'", ok: st => st.F[8] === st.F[7] && st.R[4] === st.R[5] && st.D[8] === st.D[7] },
+          { name: "Sau (b)",  m: "b", m2: "b'", ok: st => st.L[4] === st.L[5] && st.D[0] === st.D[2] && st.R[8] === st.R[7] }
+        ];
+        for (const t of tipDefs) {
+          if (t.ok(cur)) continue;
+          const c1 = applyMovePyra(cur, t.m);
+          if (t.ok(c1)) { cur = c1; tipMoves.push(t.m); continue; }
+          const c2 = applyMovePyra(cur, t.m2);
+          if (t.ok(c2)) { cur = c2; tipMoves.push(t.m2); continue; }
+          return { error: `Chóp nhỏ <b>${t.name}</b> có 3 màu chưa khớp thứ tự xoay (có thể 2 ô ở chóp này bị tráo). Hãy kiểm tra lại 3 tam giác của chóp ${t.name}!` };
+        }
+
+        if (isSolvedPyra(cur)) {
+          return {
+            moves: tipMoves,
+            algo: "BFS tối ưu (≤15 bước)",
+            solveMs: Math.round(performance.now() - t0),
+            info: "Đã chỉnh các chóp nhỏ Pyraminx hoàn tất!"
+          };
+        }
+
+        // 2) Validate the 6 edges (valid sets, edge flip parity & permutation parity)
+        const EDGE_PAIRS = [
+          ["F",1,"L",3], ["L",1,"R",3], ["R",1,"F",3],
+          ["F",6,"D",6], ["L",6,"D",1], ["R",6,"D",3]
+        ];
+        const EDGE_NAMES = ["F-L","L-R","R-F","F-D","L-D","R-D"];
+        const EDGE_TARGET = ["FL","LR","RF","FD","LD","RD"];
+        const seenEdges = new Set();
+        const perm = [];
+        let flipSum = 0;
+        for (let i = 0; i < 6; i++) {
+          const [f1, i1, f2, i2] = EDGE_PAIRS[i];
+          const a = cur[f1][i1], b = cur[f2][i2];
+          let found = -1;
+          let flip = 0;
+          for (let e = 0; e < 6; e++) {
+            const t = EDGE_TARGET[e];
+            if (a === t[0] && b === t[1]) { found = e; flip = 0; break; }
+            if (a === t[1] && b === t[0]) { found = e; flip = 1; break; }
+          }
+          if (found === -1 || seenEdges.has(found)) {
+            return { error: `Viên cạnh tại vị trí <b>${EDGE_NAMES[i]}</b> bị sai màu hoặc trùng lặp. Hãy kiểm tra lại 2 tam giác của cạnh này trên lưới 2D!` };
+          }
+          seenEdges.add(found);
+          perm.push(found);
+          flipSum += flip;
+        }
+        if (flipSum % 2 !== 0) {
+          return { error: "Phát hiện lỗi <b>lật lẻ 1 cạnh</b> trên Pyraminx (không thể xảy ra nếu không tháo rời cạnh). Vui lòng kiểm tra lại 2 màu của các cạnh!" };
+        }
+        let invCount = 0;
+        for (let i = 0; i < 6; i++) {
+          for (let j = i + 1; j < 6; j++) {
+            if (perm[i] > perm[j]) invCount++;
+          }
+        }
+        if (invCount % 2 !== 0) {
+          return { error: "Phát hiện <b>2 viên cạnh đang bị đổi chỗ</b> cho nhau (lỗi hoán vị lẻ). Vui lòng kiểm tra lại vị trí các cạnh trên lưới 2D!" };
+        }
+
+        // 3) Optimal Bidirectional BFS (depth-5 backward table + max depth-6 forward = optimal <= 11 body moves)
+        const bwd = getPyraBwdTable();
+        const keyOf = st => st.F.join("") + st.R.join("") + st.L.join("") + st.D.join("");
+        const startKey = keyOf(cur);
+
+        let bodyMoves = null;
+        if (bwd.has(startKey)) {
+          const tail = bwd.get(startKey);
+          bodyMoves = tail ? tail.split(" ") : [];
+        } else {
+          const bodyMoveList = ["U","U'","L","L'","R","R'","B","B'"];
+          const vis = new Set([startKey]);
+          const q = [{ st: cur, path: [], last: "" }];
+          let head = 0;
+          outer: while (head < q.length) {
+            const item = q[head++];
+            if (item.path.length >= 6) continue;
+            for (const m of bodyMoveList) {
+              if (m[0] === item.last) continue;
+              const ns = applyMovePyra(item.st, m);
+              const k = keyOf(ns);
+              if (bwd.has(k)) {
+                const tail = bwd.get(k);
+                bodyMoves = [...item.path, m, ...(tail ? tail.split(" ") : [])];
+                break outer;
+              }
+              if (!vis.has(k)) {
+                vis.add(k);
+                q.push({ st: ns, path: [...item.path, m], last: m[0] });
+              }
+            }
+          }
+        }
+
+        if (!bodyMoves) {
+          return { error: "Không tìm thấy lời giải hợp lệ cho cấu hình Pyraminx này. Hãy kiểm tra lại màu sắc các mặt." };
+        }
+
+        const totalMoves = [...tipMoves, ...bodyMoves];
+        let checkSt = clonePyra(s);
+        for (const mv of totalMoves) checkSt = applyMovePyra(checkSt, mv);
+        if (!isGoalPyra(checkSt)) {
+          return { error: "Lỗi đồng bộ bước giải Pyraminx. Vui lòng thử kiểm tra lại màu!" };
+        }
+
+        return {
+          moves: totalMoves,
+          algo: "BFS tối ưu (≤15 bước)",
+          solveMs: Math.round(performance.now() - t0),
+          info: tipMoves.length
+            ? `Đã giải tối ưu Pyraminx (kèm ${tipMoves.length} bước chỉnh chóp)!`
+            : "Đã giải tối ưu Pyraminx ngoại tuyến!"
+        };
       }
 
       // ---------- 3D CANVAS RENDERER ----------
@@ -2446,13 +2749,14 @@
 
       function buildPyraPolys() {
         const polys = [];
-        const sc = 1.45;
-        // Regular tetrahedron vertices
+        const sc = 1.48;
+        const S2 = Math.SQRT2, S2_3 = Math.sqrt(2 / 3);
+        // Exact regular tetrahedron centered at (0, 0, 0)
         const V = {
-          T: [0, 1.05 * sc, 0],
-          FL: [-0.96 * sc, -0.52 * sc, 0.62 * sc],
-          FR: [0.96 * sc, -0.52 * sc, 0.62 * sc],
-          B: [0, -0.52 * sc, -1.04 * sc]
+          T:  [0, sc, 0],
+          FL: [-S2_3 * sc, (-1 / 3) * sc, (S2 / 3) * sc],
+          FR: [ S2_3 * sc, (-1 / 3) * sc, (S2 / 3) * sc],
+          B:  [0, (-1 / 3) * sc, (-2 * S2 / 3) * sc]
         };
         const lerp3 = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, a[2] + (b[2]-a[2])*t];
         const bilerp = (A, B, C, u, v) => [
@@ -2462,10 +2766,10 @@
         ];
 
         const faces = [
-          { f: "F", A: V.T, B: V.FL, C: V.FR },
-          { f: "L", A: V.T, B: V.B, C: V.FL },
-          { f: "R", A: V.T, B: V.FR, C: V.B },
-          { f: "D", A: V.B, B: V.FR, C: V.FL }
+          { f: "F", A: V.T, B: V.FL, C: V.FR, flipNormal: false },
+          { f: "L", A: V.T, B: V.B,  C: V.FL, flipNormal: false },
+          { f: "R", A: V.T, B: V.FR, C: V.B,  flipNormal: false },
+          { f: "D", A: V.B, B: V.FL, C: V.FR, flipNormal: true }
         ];
 
         const shrinkTri = (pts, amt = 0.09) => {
@@ -2477,13 +2781,10 @@
 
         // 9 triangles mapping
         const triSpecs = [];
-        // row 0: index 0
         triSpecs.push({ idx: 0, pts: [[0,0],[1/3,0],[0,1/3]] });
-        // row 1: indices 1,2,3
         triSpecs.push({ idx: 1, pts: [[1/3,0],[2/3,0],[1/3,1/3]] });
         triSpecs.push({ idx: 2, pts: [[1/3,0],[1/3,1/3],[0,1/3]] });
         triSpecs.push({ idx: 3, pts: [[0,1/3],[1/3,1/3],[0,2/3]] });
-        // row 2: indices 4,5,6,7,8
         triSpecs.push({ idx: 4, pts: [[2/3,0],[1,0],[2/3,1/3]] });
         triSpecs.push({ idx: 5, pts: [[2/3,0],[2/3,1/3],[1/3,1/3]] });
         triSpecs.push({ idx: 6, pts: [[1/3,1/3],[2/3,1/3],[1/3,2/3]] });
@@ -2508,15 +2809,15 @@
             animAngle = dir * ((2 * Math.PI) / 3) * getAnimProgress();
             const mapTip = {
               u: new Set(["F0","R0","L0"]),
-              l: new Set(["F4","L8","D0"]),
+              l: new Set(["F4","L8","D4"]),
               r: new Set(["F8","D8","R4"]),
-              b: new Set(["L4","R8","D4"])
+              b: new Set(["L4","R8","D0"])
             };
             const mapLayer = {
               U: new Set(["F0","F1","F2","F3","R0","R1","R2","R3","L0","L1","L2","L3"]),
-              L: new Set(["F4","F1","F5","F6","L8","L7","L6","L3","D0","D1","D2","D5"]),
-              R: new Set(["F8","F7","F6","F3","D8","D7","D6","D3","R4","R5","R6","R1"]),
-              B: new Set(["L4","L5","L6","L1","R8","R7","R6","R3","D4","D5","D6","D1"])
+              L: new Set(["F1","F4","F5","F6","L3","L6","L7","L8","D1","D4","D5","D6"]),
+              R: new Set(["F3","F6","F7","F8","R1","R4","R5","R6","D3","D6","D7","D8"]),
+              B: new Set(["L1","L4","L5","L6","R3","R6","R7","R8","D0","D1","D2","D3"])
             };
             animSet = isTip ? mapTip[b] : mapLayer[upper];
           }
@@ -2533,18 +2834,20 @@
             const rPts = worldPts.map(rotPoint);
             const ux = rPts[1][0]-rPts[0][0], uy = rPts[1][1]-rPts[0][1], uz = rPts[1][2]-rPts[0][2];
             const vx = rPts[2][0]-rPts[0][0], vy = rPts[2][1]-rPts[0][1], vz = rPts[2][2]-rPts[0][2];
-            const nz = ux*vy - uy*vx;
-            const nx = uy*vz - uz*vy;
-            const ny = uz*vx - ux*vz;
+            const flip = fd.flipNormal ? -1 : 1;
+            const nz = (ux*vy - uy*vx) * flip;
+            const nx = (uy*vz - uz*vy) * flip;
+            const ny = (uz*vx - ux*vz) * flip;
             const nLen = Math.hypot(nx,ny,nz) || 1;
             if (nz / nLen < -0.15) continue;
             const light = 0.78 + 0.25 * Math.max(0, (nz/nLen)*0.75 + (ny/nLen)*0.35);
             const depth = (rPts[0][2] + rPts[1][2] + rPts[2][2]) / 3;
             const cKey = pyraState[fd.f][ts.idx];
             const isHover = !animState && hoverSticker && hoverSticker.face === fd.f && hoverSticker.idx === ts.idx;
+            const colObj = COLORS_PYRA[cKey] || COLORS_PYRA.F;
             polys.push({
               rPts, depth, face: fd.f, idx: ts.idx,
-              fill: shadeHex(COLORS_PYRA[cKey].hex, isHover ? Math.min(1.22, light + 0.14) : light),
+              fill: shadeHex(colObj.hex, isHover ? Math.min(1.22, light + 0.14) : light),
               stroke: turning ? "#38bdf8" : (isHover ? "#f8fafc" : "#0f172a"),
               lineWidth: isHover ? 2.9 : 2
             });
@@ -2666,7 +2969,8 @@
         hoverSticker = null;
         if (e.pointerType === "mouse") canvas.style.cursor = "grabbing";
         yaw += dx * 0.011;
-        pitch = Math.max(-1.25, Math.min(1.25, pitch + dy * 0.011));
+        pitch = Math.max(-1.38, Math.min(1.38, pitch + dy * 0.011));
+        document.querySelectorAll(".pyra-view-btn").forEach(btn => btn.classList.remove("active"));
         render3D();
       });
 
@@ -2733,9 +3037,15 @@
       };
 
       function resetCameraView() {
-        yaw = -0.68;
-        pitch = 0.52;
+        if (mode === "pyraminx") {
+          yaw = -0.45;
+          pitch = 0.34;
+        } else {
+          yaw = -0.68;
+          pitch = 0.52;
+        }
         viewZoom = 1;
+        document.querySelectorAll(".pyra-view-btn").forEach(btn => btn.classList.remove("active"));
         updateZoomBadge();
         render3D();
       }
@@ -2754,8 +3064,8 @@
           ["U","R","F","D","L","B"].forEach(f => cubeState[f].forEach(k => c[k]++));
           return c;
         } else {
-          const c = { F:0,R:0,L:0,D:0 };
-          ["F","R","L","D"].forEach(f => pyraState[f].forEach(k => c[k]++));
+          const c = { F:0,R:0,L:0,D:0,W:0 };
+          ["F","R","L","D"].forEach(f => pyraState[f].forEach(k => { c[k] = (c[k] || 0) + 1; }));
           return c;
         }
       }
@@ -2777,7 +3087,7 @@
             btn.title = col.name;
             btn.textContent = key;
             const badge = document.createElement("span");
-            const cnt = counts[key];
+            const cnt = counts[key] || 0;
             badge.className = "cnt " + (cnt === 9 ? "ok" : "free");
             badge.textContent = cnt;
             btn.appendChild(badge);
@@ -2803,6 +3113,8 @@
         } else {
           pyraState[face][idx] = activeBrush;
           pyraScrambleHistory = [];
+          const colName = COLORS_PYRA[activeBrush]?.name || activeBrush;
+          setStatus(`Đã tô tam giác mặt <b>${face}</b> thành màu <b>${colName}</b>.`, "");
         }
         renderAll();
       }
@@ -2845,34 +3157,44 @@
           });
           container.appendChild(grid);
         } else {
-          tip.textContent = "Chạm vào bất kỳ tam giác nào trên 4 mặt của Pyraminx để đổi màu theo cọ đang chọn.";
+          tip.textContent = "Lưu ý mặt Đáy (D ▽) vẽ theo chiều nghiêng từ mặt Trước (F) lên: cạnh L–R nằm trên, đỉnh B nằm dưới khớp với mô hình 3D.";
           const wrap = document.createElement("div");
           wrap.className = "pyra-net";
-          const triCoords = [
-            "64,6 45,38 83,38",
-            "45,38 26,70 64,70",
-            "45,38 83,38 64,70",
-            "83,38 64,70 102,70",
-            "26,70 7,102 45,102",
-            "26,70 64,70 45,102",
-            "64,70 45,102 83,102",
-            "64,70 102,70 83,102",
-            "102,70 83,102 121,102"
-          ];
+          const labels = getFaceLabelsPyra();
+          const cornerTags = {
+            F: [{ x: 64, y: 2, txt: "U" }, { x: 2, y: 112, txt: "L" }, { x: 126, y: 112, txt: "R" }],
+            L: [{ x: 64, y: 2, txt: "U" }, { x: 2, y: 112, txt: "B" }, { x: 126, y: 112, txt: "L" }],
+            R: [{ x: 64, y: 2, txt: "U" }, { x: 2, y: 112, txt: "R" }, { x: 126, y: 112, txt: "B" }],
+            D: [{ x: 2, y: 4, txt: "L" },  { x: 126, y: 4, txt: "R" },  { x: 64, y: 114, txt: "B" }]
+          };
           ["F","L","R","D"].forEach(face => {
             const card = document.createElement("div");
             card.className = "pyra-face-card";
-            card.innerHTML = `<h4>${FACE_LABELS_PYRA[face]}</h4>`;
+            card.innerHTML = `<h4>${labels[face]}</h4>`;
             const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-            svg.setAttribute("viewBox", "0 0 128 110");
+            svg.setAttribute("viewBox", "-10 -8 148 128");
             svg.classList.add("pyra-svg");
-            triCoords.forEach((pts, idx) => {
+            const triList = face === "D" ? PYRA_TRI_DOWN : PYRA_TRI_UP;
+            triList.forEach((triPts, idx) => {
               const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-              poly.setAttribute("points", pts);
-              poly.setAttribute("fill", COLORS_PYRA[pyraState[face][idx]].hex);
+              poly.setAttribute("points", triPts.map(p => p.join(",")).join(" "));
+              const colObj = COLORS_PYRA[pyraState[face][idx]] || COLORS_PYRA.F;
+              poly.setAttribute("fill", colObj.hex);
               poly.classList.add("pyra-tri");
               poly.addEventListener("click", () => paintSticker(face, idx));
               svg.appendChild(poly);
+            });
+            (cornerTags[face] || []).forEach(ct => {
+              const tx = document.createElementNS("http://www.w3.org/2000/svg", "text");
+              tx.setAttribute("x", ct.x);
+              tx.setAttribute("y", ct.y);
+              tx.setAttribute("fill", "#94a3b8");
+              tx.setAttribute("font-size", "10");
+              tx.setAttribute("font-weight", "800");
+              tx.setAttribute("text-anchor", "middle");
+              tx.setAttribute("dominant-baseline", "middle");
+              tx.textContent = ct.txt;
+              svg.appendChild(tx);
             });
             card.appendChild(svg);
             wrap.appendChild(card);
@@ -2889,6 +3211,44 @@
         U: "Từ mặt F nghiêng xuống: mặt <b>U (Trắng)</b> đối diện camera, cạnh dưới hướng về <b>Xanh lá (F)</b>.",
         D: "Từ mặt F nghiêng lên: mặt <b>D (Vàng)</b> đối diện camera, cạnh trên hướng về <b>Xanh lá (F)</b>."
       };
+
+      const CAM_PYRA_GUIDES = {
+        F: "Đặt mặt <b>Trước (F)</b> thẳng vào khung <b>tam giác (△)</b>, chóp <b>Trên (U)</b> hướng lên trên.",
+        L: "Từ mặt F xoay sang phải nhìn mặt <b>Trái (L)</b>: chóp <b>U</b> hướng lên, cạnh L bên phải (△).",
+        R: "Từ mặt F xoay sang trái nhìn mặt <b>Phải (R)</b>: chóp <b>U</b> hướng lên, cạnh R bên trái (△).",
+        D: "Từ mặt F ngửa đáy lên nhìn mặt <b>Đáy (D)</b>: khung <b>tam giác ngược (▽)</b>, cạnh L–R ở phía trên, chóp B ở dưới."
+      };
+
+      function syncCameraGuideShape() {
+        const guideGrid = document.getElementById("camGuideGrid");
+        if (!guideGrid) return;
+        const desiredShape = mode === "3x3" ? "3x3" : (scanFace === "D" ? "pyra-down" : "pyra-up");
+        if (guideGrid.dataset.shape === desiredShape) return;
+        guideGrid.dataset.shape = desiredShape;
+        if (desiredShape === "3x3") {
+          guideGrid.className = "cam-grid";
+          guideGrid.innerHTML = '<div class="cam-cell"></div>'.repeat(9);
+        } else {
+          guideGrid.className = "cam-grid pyra";
+          const isDown = desiredShape === "pyra-down";
+          const tris = isDown ? PYRA_TRI_DOWN : PYRA_TRI_UP;
+          const outerPts = isDown ? "7,6 121,6 64,102" : "64,6 7,102 121,102";
+          const corners = isDown
+            ? [{ x: 10, y: 0, t: "L" }, { x: 118, y: 0, t: "R" }, { x: 64, y: 112, t: "B" }]
+            : (scanFace === "L"
+              ? [{ x: 64, y: 0, t: "U" }, { x: 8, y: 112, t: "B" }, { x: 120, y: 112, t: "L" }]
+              : scanFace === "R"
+                ? [{ x: 64, y: 0, t: "U" }, { x: 8, y: 112, t: "R" }, { x: 120, y: 112, t: "B" }]
+                : [{ x: 64, y: 0, t: "U" }, { x: 8, y: 112, t: "L" }, { x: 120, y: 112, t: "R" }]);
+          const triMarkup = tris.map((pts, idx) =>
+            `<polygon class="cam-tri-guide" data-idx="${idx}" points="${pts.map(p => p.join(",")).join(" ")}"></polygon>`
+          ).join("");
+          const cornerMarkup = corners.map(c =>
+            `<text x="${c.x}" y="${c.y}" fill="#38bdf8" font-size="10" font-weight="800" text-anchor="middle">${c.t}</text>`
+          ).join("");
+          guideGrid.innerHTML = `<svg class="cam-pyra-svg" id="camPyraSvg" viewBox="-8 -10 144 128">${triMarkup}<polygon class="cam-tri-outer" points="${outerPts}"></polygon>${cornerMarkup}</svg>`;
+        }
+      }
 
       function renderScanFaces() {
         const row = document.getElementById("scanFaceButtons");
@@ -2912,15 +3272,26 @@
                 ab.textContent = "Tự nhận mặt: TẮT";
               }
             }
+            camVoteBuf = Array.from({ length: 9 }, () => []);
             renderScanFaces();
+            updateCamPreview(lastDetected);
           };
           row.appendChild(b);
         });
+        const ab = document.getElementById("autoMatchFaceBtn");
+        if (ab) ab.style.display = mode === "3x3" ? "" : "none";
+        syncCameraGuideShape();
         const guideEl = document.getElementById("camFaceGuide");
         if (guideEl) {
           guideEl.innerHTML = mode === "3x3"
             ? (CAM_ORIENT_GUIDES[scanFace] || "")
-            : `Đưa mặt <b>${FACE_LABELS_PYRA[scanFace] || scanFace}</b> của Pyraminx vào chính giữa khung ngắm.`;
+            : (CAM_PYRA_GUIDES[scanFace] || "");
+        }
+        const previewTitle = document.getElementById("camPreviewTitle");
+        if (previewTitle) {
+          previewTitle.innerHTML = mode === "3x3"
+            ? "Xem trước 9 ô (<b>chạm ô bất kỳ để sửa tay</b> nếu ánh sáng gắt):"
+            : "Xem trước 9 tam giác (<b>chạm ô bất kỳ để sửa tay</b> nếu ánh sáng gắt):";
         }
       }
 
@@ -2967,13 +3338,30 @@
         document.getElementById("nextStepBtn").disabled = solutionStep >= solutionMoves.length;
       }
 
+      function updatePyraModeControls() {
+        const isPyra = mode === "pyraminx";
+        const viewBar = document.getElementById("pyraViewBar");
+        const opts3d = document.getElementById("pyraColorOpts");
+        const opts2d = document.getElementById("pyraColorOpts2d");
+        if (viewBar) viewBar.style.display = isPyra ? "flex" : "none";
+        if (opts3d) opts3d.style.display = isPyra ? "flex" : "none";
+        if (opts2d) opts2d.style.display = isPyra ? "flex" : "none";
+        const label = pyraUseWhite ? "Đáy: Trắng ✓ (đổi Vàng)" : "Đáy: Vàng ✓ (đổi Trắng)";
+        const b1 = document.getElementById("pyraToggleWhiteBtn");
+        const b2 = document.getElementById("pyraToggleWhiteBtn2d");
+        if (b1) { b1.textContent = label; b1.classList.toggle("active", pyraUseWhite); }
+        if (b2) { b2.textContent = label; b2.classList.toggle("active", pyraUseWhite); }
+      }
+
       function renderAll() {
         document.getElementById("canvasBadge").textContent =
           mode === "3x3" ? "Chế độ 3×3×3" : "Chế độ Pyraminx";
+        updatePyraModeControls();
         renderPalettes();
         render3D();
         render2DNet();
         renderScanFaces();
+        updateCamPreview(lastDetected);
         renderSolutionCard();
       }
 
@@ -3294,6 +3682,41 @@
         });
       };
 
+      // ---------- PYRAMINX VIEW BAR & COLOR OPTIONS ----------
+      document.querySelectorAll(".pyra-view-btn").forEach(btn => {
+        btn.onclick = () => {
+          const v = btn.dataset.pview;
+          if (!v || mode !== "pyraminx") return;
+          focusFace3D(v);
+          render3D();
+        };
+      });
+
+      function togglePyraWhiteBottom() {
+        stopPlayback();
+        clearTwistHighlight();
+        solutionMoves = [];
+        solutionStep = 0;
+        const fromCol = pyraUseWhite ? "W" : "D";
+        const toCol = pyraUseWhite ? "D" : "W";
+        pyraUseWhite = !pyraUseWhite;
+        for (const f of ["F","R","L","D"]) {
+          pyraState[f] = pyraState[f].map(c => c === fromCol ? toCol : c);
+        }
+        if (activeBrush === fromCol) activeBrush = toCol;
+        pyraScrambleHistory = [];
+        camVoteBuf = Array.from({ length: 9 }, () => []);
+        setStatus(
+          pyraUseWhite
+            ? "Đã đổi bộ màu Pyraminx sang đáy <b>Trắng (W)</b> (Lá • Đỏ • Dương • Trắng)."
+            : "Đã đổi bộ màu Pyraminx sang đáy <b>Vàng (D)</b> (Lá • Đỏ • Dương • Vàng).",
+          "ok"
+        );
+        renderAll();
+      }
+      document.getElementById("pyraToggleWhiteBtn").onclick = togglePyraWhiteBottom;
+      document.getElementById("pyraToggleWhiteBtn2d").onclick = togglePyraWhiteBottom;
+
       // ---------- MODE & TAB SWITCH ----------
       document.getElementById("mode3x3Btn").onclick = () => {
         if (mode === "3x3") return;
@@ -3305,6 +3728,7 @@
         document.getElementById("mode3x3Btn").classList.add("active");
         document.getElementById("modePyraBtn").classList.remove("active");
         setStatus("Đã chuyển sang chế độ <b>Rubik 3×3×3</b>.", "");
+        resetCameraView();
         renderAll();
       };
 
@@ -3318,6 +3742,7 @@
         document.getElementById("modePyraBtn").classList.add("active");
         document.getElementById("mode3x3Btn").classList.remove("active");
         setStatus("Đã chuyển sang chế độ <b>Pyraminx</b>.", "");
+        resetCameraView();
         renderAll();
       };
 
@@ -3393,9 +3818,12 @@
         const maxC = Math.max(r, g, b, 1);
 
         // White check: handles warm tungsten / cool LED lighting reliably without confusing pale yellow
+        const pyraHasWhite = mode === "pyraminx" && (
+          pyraUseWhite || ["F","R","L","D"].some(f => pyraState[f].includes("W"))
+        );
         const blueRatio = b / Math.max(r, g, 1);
         if ((s < 0.28 && v > 0.36) || (s < 0.38 && v > 0.56 && blueRatio > 0.62)) {
-          return mode === "3x3" ? "U" : "D";
+          return mode === "3x3" ? "U" : (pyraHasWhite ? "W" : "D");
         }
         // Red vs Orange separation using both Hue and G/R ratio
         if (h >= 330 || h < 11 || (h < 18 && g < r * 0.34)) return "R";
@@ -3451,23 +3879,64 @@
       function updateCamPreview(keys) {
         const colors = mode === "3x3" ? COLORS_3X3 : COLORS_PYRA;
         const grid = document.getElementById("camPreviewGrid");
+        if (!grid) return;
         grid.innerHTML = "";
+
+        const cycleDetectedIdx = (idx) => {
+          const order = Object.keys(colors);
+          if (lastDetected[idx] === activeBrush) {
+            const nextIdx = (order.indexOf(lastDetected[idx]) + 1) % order.length;
+            lastDetected[idx] = order[nextIdx];
+          } else {
+            lastDetected[idx] = activeBrush;
+          }
+          updateCamPreview(lastDetected);
+        };
+
+        if (mode === "pyraminx") {
+          grid.className = "cam-preview-grid pyra";
+          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 128 110");
+          svg.classList.add("cam-preview-pyra-svg");
+          const triList = scanFace === "D" ? PYRA_TRI_DOWN : PYRA_TRI_UP;
+          keys.forEach((k, idx) => {
+            const pts = triList[idx];
+            if (!pts) return;
+            const colObj = colors[k] || colors.F;
+            const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            poly.setAttribute("points", pts.map(p => p.join(",")).join(" "));
+            poly.setAttribute("fill", colObj.hex);
+            poly.classList.add("cam-preview-tri");
+            poly.addEventListener("click", () => cycleDetectedIdx(idx));
+            svg.appendChild(poly);
+
+            const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3;
+            const cy = (pts[0][1] + pts[1][1] + pts[2][1]) / 3 + 0.5;
+            const tx = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            tx.setAttribute("x", cx.toFixed(1));
+            tx.setAttribute("y", cy.toFixed(1));
+            tx.setAttribute("fill", colObj.text);
+            tx.setAttribute("font-size", "9");
+            tx.setAttribute("font-weight", "800");
+            tx.setAttribute("text-anchor", "middle");
+            tx.setAttribute("dominant-baseline", "middle");
+            tx.style.pointerEvents = "none";
+            tx.textContent = k;
+            svg.appendChild(tx);
+          });
+          grid.appendChild(svg);
+          return;
+        }
+
+        grid.className = "cam-preview-grid";
         keys.forEach((k, idx) => {
           const c = document.createElement("div");
           c.className = "cam-preview-cell";
-          c.style.background = (colors[k] || colors.F).hex;
-          c.style.color = (colors[k] || colors.F).text;
+          const colObj = colors[k] || colors.F;
+          c.style.background = colObj.hex;
+          c.style.color = colObj.text;
           c.textContent = k;
-          c.onclick = () => {
-            const order = Object.keys(colors);
-            if (lastDetected[idx] === activeBrush) {
-              const nextIdx = (order.indexOf(lastDetected[idx]) + 1) % order.length;
-              lastDetected[idx] = order[nextIdx];
-            } else {
-              lastDetected[idx] = activeBrush;
-            }
-            updateCamPreview(lastDetected);
-          };
+          c.onclick = () => cycleDetectedIdx(idx);
           grid.appendChild(c);
         });
       }
@@ -3484,46 +3953,95 @@
         if (!lastSampleTs || timestamp - lastSampleTs >= 100) {
           lastSampleTs = timestamp;
           const boxEl = document.getElementById("cameraBox");
-          const cellEls = document.querySelectorAll("#camGuideGrid .cam-cell");
           const vw = video.videoWidth, vh = video.videoHeight;
           const bw = boxEl.clientWidth, bh = boxEl.clientHeight;
-          if (bw > 0 && bh > 0 && cellEls.length === 9) {
+          if (bw > 0 && bh > 0) {
             const boxRect = boxEl.getBoundingClientRect();
-            // Compute exact object-fit: cover crop & scale mapping
             const scale = Math.max(bw / vw, bh / vh);
             const offsetX = (vw * scale - bw) / 2;
             const offsetY = (vh * scale - bh) / 2;
-
             const detected = [];
-            cellEls.forEach((cellEl, idx) => {
-              const cr = cellEl.getBoundingClientRect();
-              const cx = (cr.left - boxRect.left) + cr.width / 2;
-              const cy = (cr.top - boxRect.top) + cr.height / 2;
-              const vx = (cx + offsetX) / scale;
-              const vy = (cy + offsetY) / scale;
-              const sw = Math.max(8, Math.round((cr.width * 0.44) / scale));
-              const sh = Math.max(8, Math.round((cr.height * 0.44) / scale));
-              const sx = Math.max(0, Math.min(vw - sw, Math.round(vx - sw / 2)));
-              const sy = Math.max(0, Math.min(vh - sh, Math.round(vy - sh / 2)));
-              const [mr, mg, mb] = samplePatchMedianRgb(video, sx, sy, sw, sh);
-              if (idx === 4) lastRawCenterRgb = [mr, mg, mb];
-              const cls = classifyRgbHsv(mr, mg, mb);
-              camVoteBuf[idx].push(cls);
-              if (camVoteBuf[idx].length > 5) camVoteBuf[idx].shift();
-              detected.push(majorityVote(camVoteBuf[idx]));
-            });
-            lastDetected = detected;
-            if (mode === "3x3" && autoMatchFace && COLORS_3X3[detected[4]] && scanFace !== detected[4]) {
-              scanFace = detected[4];
-              renderScanFaces();
+
+            if (mode === "pyraminx") {
+              const pyraSvg = document.getElementById("camPyraSvg");
+              const svgRect = pyraSvg ? pyraSvg.getBoundingClientRect() : null;
+              if (pyraSvg && svgRect && svgRect.width > 0 && svgRect.height > 0) {
+                const vb = pyraSvg.viewBox.baseVal;
+                const vbX = vb ? vb.x : -8, vbY = vb ? vb.y : -10;
+                const vbW = vb ? vb.width : 144, vbH = vb ? vb.height : 128;
+                const triList = scanFace === "D" ? PYRA_TRI_DOWN : PYRA_TRI_UP;
+                const sw = Math.max(8, Math.round((svgRect.width * 0.11) / scale));
+                const sh = sw;
+                triList.forEach((pts, idx) => {
+                  const triCx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3;
+                  const triCy = (pts[0][1] + pts[1][1] + pts[2][1]) / 3;
+                  const cx = (svgRect.left - boxRect.left) + ((triCx - vbX) / vbW) * svgRect.width;
+                  const cy = (svgRect.top - boxRect.top) + ((triCy - vbY) / vbH) * svgRect.height;
+                  const vx = (cx + offsetX) / scale;
+                  const vy = (cy + offsetY) / scale;
+                  const sx = Math.max(0, Math.min(vw - sw, Math.round(vx - sw / 2)));
+                  const sy = Math.max(0, Math.min(vh - sh, Math.round(vy - sh / 2)));
+                  const [mr, mg, mb] = samplePatchMedianRgb(video, sx, sy, sw, sh);
+                  if (idx === 2) lastRawCenterRgb = [mr, mg, mb];
+                  const cls = classifyRgbHsv(mr, mg, mb);
+                  camVoteBuf[idx].push(cls);
+                  if (camVoteBuf[idx].length > 5) camVoteBuf[idx].shift();
+                  detected.push(majorityVote(camVoteBuf[idx]));
+                });
+              }
+            } else {
+              const cellEls = document.querySelectorAll("#camGuideGrid .cam-cell");
+              if (cellEls.length === 9) {
+                cellEls.forEach((cellEl, idx) => {
+                  const cr = cellEl.getBoundingClientRect();
+                  const cx = (cr.left - boxRect.left) + cr.width / 2;
+                  const cy = (cr.top - boxRect.top) + cr.height / 2;
+                  const vx = (cx + offsetX) / scale;
+                  const vy = (cy + offsetY) / scale;
+                  const sw = Math.max(8, Math.round((cr.width * 0.44) / scale));
+                  const sh = Math.max(8, Math.round((cr.height * 0.44) / scale));
+                  const sx = Math.max(0, Math.min(vw - sw, Math.round(vx - sw / 2)));
+                  const sy = Math.max(0, Math.min(vh - sh, Math.round(vy - sh / 2)));
+                  const [mr, mg, mb] = samplePatchMedianRgb(video, sx, sy, sw, sh);
+                  if (idx === 4) lastRawCenterRgb = [mr, mg, mb];
+                  const cls = classifyRgbHsv(mr, mg, mb);
+                  camVoteBuf[idx].push(cls);
+                  if (camVoteBuf[idx].length > 5) camVoteBuf[idx].shift();
+                  detected.push(majorityVote(camVoteBuf[idx]));
+                });
+              }
             }
-            updateCamPreview(detected);
+
+            if (detected.length === 9) {
+              lastDetected = detected;
+              if (mode === "3x3" && autoMatchFace && COLORS_3X3[detected[4]] && scanFace !== detected[4]) {
+                scanFace = detected[4];
+                renderScanFaces();
+              }
+              updateCamPreview(detected);
+            }
           }
         }
         scanLoopId = requestAnimationFrame(sampleCameraFrame);
       }
 
       function focusFace3D(f) {
+        if (mode === "pyraminx") {
+          const pyraViewMap = {
+            F: [0, 0.18],
+            L: [2.0944, 0.18],
+            R: [-2.0944, 0.18],
+            D: [0, -1.28]
+          };
+          if (pyraViewMap[f]) {
+            yaw = pyraViewMap[f][0];
+            pitch = pyraViewMap[f][1];
+          }
+          document.querySelectorAll(".pyra-view-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.pview === f);
+          });
+          return;
+        }
         const viewMap = {
           F: [-0.28, 0.28],
           R: [-1.32, 0.28],
@@ -3644,6 +4162,7 @@
         } else {
           pyraState[targetFace] = [...lastDetected];
           pyraScrambleHistory = [];
+          focusFace3D(targetFace);
         }
         scannedFaces.add(mode + ":" + targetFace);
         if (camFrozen && cameraStream) {
